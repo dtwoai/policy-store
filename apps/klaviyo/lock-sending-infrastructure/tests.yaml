@@ -1,0 +1,101 @@
+- description: Listing sending domains — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-sending-domains, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: Creating a sending domain — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-create-sending-domain, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: 'klaviyo_create_sending_domain' changes Klaviyo's sending setup or touches stored secrets. An admin has to do this in Klaviyo."
+- description: Registering an SMS sender (klaviyo2 prefix) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo2-create-text-messaging-sender-registration, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: deny
+- description: Reading agent secrets — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-agent-secrets, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+- description: Changing the default from address — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-update-brand-email-default, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: deny
+- description: Reading the brand voice — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-brand-voice, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: From review, a future update_sending_domain tool — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-update-sending-domain, uri: null }
+    payload:
+      args: { id: d_1, body: {} }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: 'klaviyo_update_sending_domain' changes Klaviyo's sending setup or touches stored secrets. An admin has to do this in Klaviyo."
+- description: From review, a future tool that returns secrets — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-list-agent-tool-secrets, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+- description: Deleting a text-messaging sender (future tool) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo2-delete-text-messaging-sender, uri: null }
+    payload:
+      args: { id: s_1 }
+  output:
+    expectedResult: deny
+- description: Reading text-messaging senders — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-text-messaging-senders, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: Reading the default sender — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-brand-email-defaults, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow

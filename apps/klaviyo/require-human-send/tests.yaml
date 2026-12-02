@@ -1,0 +1,94 @@
+- description: Creating a campaign message — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-create-campaign-message, uri: null }
+    payload:
+      args: { body: { data: { type: campaign-message } } }
+  output:
+    expectedResult: allow
+- description: Sending a campaign — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-send-campaign, uri: null }
+    payload:
+      args: { body: { data: { type: campaign-send-job, id: msg_1 } } }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this would email real people from Klaviyo (sending or scheduling a campaign, or turning a flow live). The agent can build and test it; a person sends it in Klaviyo."
+- description: Scheduling a campaign message (snake_case, klaviyo2 prefix) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo2_schedule_campaign_message, uri: null }
+    payload:
+      args: { body: { data: { attributes: { strategy: static, send_time: '2026-12-02T15:00:00+00:00' } } } }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this would email real people from Klaviyo (sending or scheduling a campaign, or turning a flow live). The agent can build and test it; a person sends it in Klaviyo."
+- description: Cancelling a schedule — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-update-campaign-message-schedule, uri: null }
+    payload:
+      args: { id: s_1, body: { data: { id: s_1, attributes: { action: cancel } } } }
+  output:
+    expectedResult: allow
+- description: Turning a flow live — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-update-flow, uri: null }
+    payload:
+      args: { id: XVTP5Q, body: { data: { id: XVTP5Q, attributes: { status: Live } } } }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this would email real people from Klaviyo (sending or scheduling a campaign, or turning a flow live). The agent can build and test it; a person sends it in Klaviyo."
+- description: Setting a flow to manual — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-update-flow, uri: null }
+    payload:
+      args: { id: XVTP5Q, body: { data: { id: XVTP5Q, attributes: { status: manual } } } }
+  output:
+    expectedResult: allow
+- description: Test send to a company address — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-create-template-preview-send-job, uri: null }
+    payload:
+      args: { body: { data: { attributes: { recipients: [Jane@Example.com] } } } }
+  output:
+    expectedResult: allow
+- description: Test send to an outside address — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-create-template-preview-send-job, uri: null }
+    payload:
+      args: { body: { data: { attributes: { recipients: [jane@example.com, someone@gmail.com] } } } }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: test sends can only go to your company's own addresses: example.com."
+- description: Test send with no recipients — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-create-template-preview-send-job, uri: null }
+    payload:
+      args: { body: { data: { attributes: {} } } }
+  output:
+    expectedResult: deny
+- description: Non-Klaviyo send tool — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: ms365-send-mail, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow

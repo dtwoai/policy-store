@@ -1,0 +1,149 @@
+- description: Editing module fields on a draft — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: SET_MODULE_FIELDS, contentId: 456, moduleId: hero_1, fieldOverridesJson: '{"headline":"Hi"}' }
+  output:
+    expectedResult: allow
+- description: Creating from a template — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: CREATE_FROM_TEMPLATE, pageName: Spring Promo, templatePath: "@hubspot/elevate/templates/landing.hubl.html" }
+  output:
+    expectedResult: allow
+- description: Publishing — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: PUBLISH, contentId: 456 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: PUBLISH isn't a draft action. The agent can read and edit landing page drafts; publishing and other changes to the live site are done by a person in HubSpot."
+- description: Updating a custom template, lowercase action — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: update_custom_template, templatePath: custom/promo.html, hublSource: "<html></html>" }
+  output:
+    expectedResult: deny
+- description: Restoring a revision — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: RESTORE_REVISION, contentId: 456, revisionId: "9" }
+  output:
+    expectedResult: deny
+- description: BATCH hiding a PUBLISH — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: BATCH, operationsJson: '[{"action":"SET_METADATA","contentId":1},{"action":"PUBLISH","contentId":1}]' }
+  output:
+    expectedResult: deny
+- description: BATCH of draft edits — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: BATCH, operationsJson: '[{"action":"SET_METADATA","contentId":1},{"action":"REMOVE","contentId":1,"moduleId":"m2"}]' }
+  output:
+    expectedResult: allow
+- description: From review, BATCH with operationsJson as an array containing PUBLISH — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: BATCH, operationsJson: [{ action: PUBLISH, contentId: 1 }] }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: PUBLISH isn't a draft action. The agent can read and edit landing page drafts; publishing and other changes to the live site are done by a person in HubSpot."
+- description: BATCH with operationsJson as an array of draft edits — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: BATCH, operationsJson: [{ action: SET_METADATA, contentId: 1 }, { action: MOVE, contentId: 1, moduleId: m1 }] }
+  output:
+    expectedResult: allow
+- description: From review, unknown action such as a scheduled publish — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: SCHEDULE_PUBLISH, contentId: 1, publishDate: "2026-12-05T09:00:00Z" }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: SCHEDULE_PUBLISH isn't a draft action. The agent can read and edit landing page drafts; publishing and other changes to the live site are done by a person in HubSpot."
+- description: BATCH whose operationsJson isn't valid JSON — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: BATCH, operationsJson: '[{"action":"PUBLISH"' }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: the BATCH operations can't be read. The agent can read and edit landing page drafts; publishing and other changes to the live site are done by a person in HubSpot."
+- description: BATCH with no operationsJson — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: BATCH }
+  output:
+    expectedResult: deny
+- description: BATCH operation without an action — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: BATCH, operationsJson: [{ contentId: 1 }] }
+  output:
+    expectedResult: deny
+- description: Missing action — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { contentId: 1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: the action is missing or unreadable. The agent can read and edit landing page drafts; publishing and other changes to the live site are done by a person in HubSpot."
+- description: Reading modules on a page — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-landing-page, uri: null }
+    payload:
+      args: { action: MODULES, contentId: 1 }
+  output:
+    expectedResult: allow
+- description: Other HubSpot tools are out of scope — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-search-crm-objects, uri: null }
+    payload:
+      args: { objectType: CONTACT }
+  output:
+    expectedResult: allow

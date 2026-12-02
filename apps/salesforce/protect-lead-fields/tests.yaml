@@ -1,0 +1,55 @@
+- description: Updating a Lead's title — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updatesobjectrecord, uri: null }
+    payload:
+      args: { sobject-name: Lead, id: 00Qxx0000000001, body: { Title: VP Marketing } }
+  output:
+    expectedResult: allow
+- description: Changing a Lead's status and owner — deny, naming both fields.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updatesobjectrecord, uri: null }
+    payload:
+      args: { sobject-name: lead, id: 00Qxx0000000001, body: { Status: Qualified, OwnerId: 005xx0000000001 } }
+  output:
+    expectedResult: deny
+    expectedReason: "Updating these protected fields on a Lead is not permitted through this gateway: ownerid, status."
+- description: Opting a Lead back in to email — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updatesobjectrecord, uri: null }
+    payload:
+      args: { sobject-name: Lead, id: 00Qxx0000000001, body: { HasOptedOutOfEmail: false } }
+  output:
+    expectedResult: deny
+- description: Changing LeadSource through a Task's Who relationship — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updaterelatedrecord, uri: null }
+    payload:
+      args: { sobject-name: Task, id: 00Txx0000000001, relationship-path: Who, body: { LeadSource: Webinar } }
+  output:
+    expectedResult: deny
+- description: Creating a Lead with an owner and status — allow (creates aren't checked).
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-createsobjectrecord, uri: null }
+    payload:
+      args: { sobject-name: Lead, body: { LastName: Doe, Company: Acme, Status: Open, OwnerId: 005xx0000000001 } }
+  output:
+    expectedResult: allow
+- description: Status on a Case isn't a Lead — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updatesobjectrecord, uri: null }
+    payload:
+      args: { sobject-name: Case, id: 500xx0000000001, body: { Status: Closed } }
+  output:
+    expectedResult: allow

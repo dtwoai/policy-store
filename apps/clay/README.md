@@ -6,8 +6,8 @@ Reusable Dtwo policies for Clay's MCP server. Clay is a data enrichment and work
 
 | Policy | Direction | Purpose | Framework bundles |
 | ------ | --------- | ------- | ----------------- |
-| [subroutine-allowlist](./subroutine-allowlist/policy.md) | ingress | Only Clay's built-in enrichment functions can run through `run-subroutine*`; custom functions, which can push data into a CRM or webhook, are blocked. | gtm-stack-hubspot, gtm-stack-salesforce |
-| [cap-enrichment](./cap-enrichment/policy.md) | ingress | Deny enrichment calls over 50 records (`inputs` / `entityIds`) or 5 data points; the agent splits the batch. | gtm-stack-hubspot, gtm-stack-salesforce |
+| [subroutine-allowlist](./subroutine-allowlist/policy.md) | ingress | Only Clay's built-in enrichment functions can run through `run-subroutine*`; custom functions, which can push data into a CRM or webhook, are blocked. | gtm-stack-hubspot, gtm-stack-salesforce, marketing-stack |
+| [cap-enrichment](./cap-enrichment/policy.md) | ingress | Deny enrichment calls over 50 records (`inputs` / `entityIds`) or 5 data points; the agent splits the batch. | gtm-stack-hubspot, gtm-stack-salesforce, marketing-stack |
 
 ## Tool naming on the Dtwo gateway
 

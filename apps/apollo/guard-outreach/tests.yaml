@@ -1,0 +1,327 @@
+- description: People search — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-mixed-people-api-search, uri: null }
+    payload:
+      args: { person_titles: [VP Marketing], per_page: 25 }
+  output:
+    expectedResult: allow
+- description: Creating a contact (drafting tool) — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-contacts-create, uri: null }
+    payload:
+      args: { first_name: Jane, last_name: Doe }
+  output:
+    expectedResult: allow
+- description: Updating an account (drafting tool) — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-accounts-update, uri: null }
+    payload:
+      args: { id: a_1, name: Acme Inc }
+  output:
+    expectedResult: allow
+- description: Creating a draft email — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-emailer-messages-create, uri: null }
+    payload:
+      args: { contact_id: 66e9e215ece19801b219997f, subject: Hi, body_html: '<p>Hi</p>' }
+  output:
+    expectedResult: allow
+- description: Logging a call — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-phone-calls-create, uri: null }
+    payload:
+      args: { contact_id: c_1, note: Left voicemail }
+  output:
+    expectedResult: allow
+- description: Creating a sequence with active false — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-sequences-create, uri: null }
+    payload:
+      args: { name: Q1 follow-up, active: false, emailer_steps: [{ type: auto_email, position: 1 }] }
+  output:
+    expectedResult: allow
+- description: Creating a sequence without active (starts off) — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-sequences-create, uri: null }
+    payload:
+      args: { name: Q1 follow-up, emailer_steps: [{ type: auto_email, position: 1 }] }
+  output:
+    expectedResult: allow
+- description: Updating a sequence that stays off — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-sequences-update, uri: null }
+    payload:
+      args: { id: 66e9e215ece19801b219997f, active: false, emailer_steps: [{ type: auto_email, position: 1 }] }
+  output:
+    expectedResult: allow
+- description: Read-style agent tool — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-agent-find-prospects, uri: null }
+    payload:
+      args: { instruction: VPs of Marketing at fintechs }
+  output:
+    expectedResult: allow
+- description: Exempt read whose name contains send — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-emailer-messages-email-send-status, uri: null }
+    payload:
+      args: { id: m_1 }
+  output:
+    expectedResult: allow
+- description: Exempt read whose name contains purchase — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-domain-purchase-index, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: Drafting tool under a server name with a hyphen (apollo-prod) — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-prod-apollo-contacts-create, uri: null }
+    payload:
+      args: { first_name: Jane }
+  output:
+    expectedResult: allow
+- description: Sending an email now — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-emailer-messages-send-now, uri: null }
+    payload:
+      args: { id: m_1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Enrolling contacts in a sequence — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-emailer-campaigns-add-contact-ids, uri: null }
+    payload:
+      args: { id: s_1, contact_ids: [c_1] }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Approving (turning on) a sequence — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-emailer-campaigns-approve, uri: null }
+    payload:
+      args: { id: s_1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Buying a mailbox — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-email-account-purchase-create, uri: null }
+    payload:
+      args: { domain: acme-mail.com }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Updating a sequence with active true — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-sequences-update, uri: null }
+    payload:
+      args: { id: s_1, active: true, emailer_steps: [{ type: auto_email, position: 1 }] }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this call could turn an Apollo sequence on. The agent can create and edit sequences only while they're off (active must be false); a person turns them on in Apollo."
+- description: From review, active as the string 'true' — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-sequences-update, uri: null }
+    payload:
+      args: { id: s_1, active: 'true', emailer_steps: [{ type: auto_email, position: 1 }] }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this call could turn an Apollo sequence on. The agent can create and edit sequences only while they're off (active must be false); a person turns them on in Apollo."
+- description: Active as the string 'false' isn't a confirmed false — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-sequences-create, uri: null }
+    payload:
+      args: { name: Q1, active: 'false', emailer_steps: [{ type: auto_email, position: 1 }] }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this call could turn an Apollo sequence on. The agent can create and edit sequences only while they're off (active must be false); a person turns them on in Apollo."
+- description: Updating a sequence without active — deny (can't confirm it stays off).
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-sequences-update, uri: null }
+    payload:
+      args: { id: s_1, emailer_steps: [{ type: auto_email, position: 1 }] }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this call could turn an Apollo sequence on. The agent can create and edit sequences only while they're off (active must be false); a person turns them on in Apollo."
+- description: From review, agent optimize-sequences asked to activate — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-agent-optimize-sequences, uri: null }
+    payload:
+      args: { instruction: activate the Q1 sequence }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Agent sequence drafting can apply changes — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-agent-draft-sequence-copy, uri: null }
+    payload:
+      args: { instruction: Draft a 3-step sequence }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Agent GTM campaign planner — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-agent-plan-gtm-campaign, uri: null }
+    payload:
+      args: { instruction: Plan a Q1 campaign }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Agent workflow automation (Plays) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-agent-workflow-automation, uri: null }
+    payload:
+      args: { instruction: Every Monday add new leads to a sequence }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: From review, a contacts delete tool — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-contacts-delete, uri: null }
+    payload:
+      args: { id: c_1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Bulk creating contacts (import) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-contacts-bulk-create, uri: null }
+    payload:
+      args: { contacts: [{ first_name: Jane }] }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Merging records — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-contacts-merge, uri: null }
+    payload:
+      args: { ids: [c_1, c_2] }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Unknown future activate tool — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-sequences-activate, uri: null }
+    payload:
+      args: { id: s_1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Unknown future enroll tool — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-contacts-enroll, uri: null }
+    payload:
+      args: { id: c_1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Send tool ending in a read word — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-emailer-campaigns-bulk-send-search, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Update tool whose name only starts like a drafting tool — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-contacts-update-status, uri: null }
+    payload:
+      args: { id: c_1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Drafting tool name without a word boundary isn't on the allow list — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-bulkapollo-contacts-create, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Installing the website-visitor script — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-website-visitor-domain-tracker-install-script, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: this Apollo tool sends, enrolls, activates, deletes, imports, buys or otherwise changes something a person has to handle in Apollo. The agent can research, create and update records, and draft emails and sequences."
+- description: Non-Apollo send tool is out of scope — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-send-campaign, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow

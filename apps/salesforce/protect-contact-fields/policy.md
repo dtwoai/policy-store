@@ -22,9 +22,10 @@ description: |
 
   Blocks Salesforce Contact updates that modify protected fields — ownership,
   account linkage, contact PII, name, and consent flags. Any
-  `*-updatesobjectrecord` call targeting the `Contact` sobject whose request body
-  includes one of the protected fields is denied, with a reason naming the
-  offending fields. Updates to other Contact fields, updates to other sobjects,
+  `*-updatesobjectrecord` call targeting the `Contact` sobject, or
+  `*-updaterelatedrecord` call whose relationship path leads to a Contact, whose
+  request body includes one of the protected fields is denied, with a reason
+  naming the offending fields. Updates to other Contact fields, updates to other sobjects,
   and all other tools pass through unchanged.
 
   ## Compliance alignment
@@ -112,10 +113,13 @@ description: |
 
   ## Known limitations
 
-  - **`updatesobjectrecord` only.** The `updaterelatedrecord` tool (which updates
-    a child record reached via a parent + relationship path) is not covered,
-    because the target object isn't directly identifiable from its arguments. Add
-    a companion policy if that path must also be restricted.
+  - **Relationship paths are matched by name.** `updaterelatedrecord` updates a
+    parent record reached from a child through `relationship-path`, so the target
+    object is inferred from the last path segment. The standard relationships that
+    resolve to a Contact (`Contact`, `ReportsTo`, `ConvertedContact`, `Customer`,
+    and the polymorphic `Who`, treated as a Contact to fail closed) are covered.
+    A custom lookup to Contact (for example `Primary_Contact__r`) is not — add its
+    name to `contact_relationships` if your org uses one.
   - **Suffix tool-name match.** The policy matches any tool ending in
     `-updatesobjectrecord`. If a non-Salesforce MCP server exposed a tool with
     that same suffix, it would also be inspected — narrow the match if that is a
@@ -123,6 +127,12 @@ description: |
   - **No identity-based exemptions.** All callers are treated the same. To allow a
     break-glass role to edit protected fields, add an `allow if` branch gated on
     `input.subject.claims`.
+
+  ## Changelog
+
+  - **2026-12-01** — Also covers `updaterelatedrecord` when the relationship path
+    leads to a Contact. Previously a Contact could be edited through a related
+    record without this check.
 
   > **Compliance note.** This policy supports alignment with the cited framework controls **on the MCP path only**. No policy or bundle makes an organization compliant with any framework; web-UI, native-API, and in-app access are outside the gateway's reach by design. Validate against your own compliance program before relying on it.
 direction: ingress
@@ -132,6 +142,7 @@ industries: []
 bundles:
   - soc2
   - gdpr-ccpa
+  - marketing-stack
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
 ---
@@ -152,6 +163,25 @@ protected_fields := {
 is_contact_update if {
     endswith(lower(input.resource.name), "-updatesobjectrecord")
     lower(object.get(input.payload.args, "sobject-name", "")) == "contact"
+}
+
+# Relationship names that resolve to a Contact parent when reached through
+# updaterelatedrecord. `who` is polymorphic (Contact or Lead) and is treated as
+# a Contact so the check fails closed.
+contact_relationships := {"contact", "reportsto", "convertedcontact", "who", "customer"}
+
+# Last segment of the relationship path, lowercased ("Account/Contact" -> "contact").
+relationship_target := t if {
+    path := object.get(input.payload.args, "relationship-path", "")
+    is_string(path)
+    segments := split(trim(lower(path), "/"), "/")
+    t := segments[count(segments) - 1]
+}
+
+# True when this call updates a Contact reached through a relationship.
+is_contact_update if {
+    endswith(lower(input.resource.name), "-updaterelatedrecord")
+    contact_relationships[relationship_target]
 }
 
 # Pass through anything that is not a Contact update.

@@ -548,3 +548,33 @@
         text: pipeline review at 3
   output:
     expectedResult: allow
+- description: Hosted deleteRelatedRecord (as surfaced on the Dtwo gateway) by a non-admin — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-deleterelatedrecord, uri: null }
+    subject: { sub: "auth0|rep@example.com", claims: { groups: [sales] } }
+    payload:
+      args: { sobject-name: Contact, id: 0035g00000XyZzAAA, relationship-path: Account }
+  output:
+    expectedResult: deny
+    expectedReason: "The tool 'salesforce-deleterelatedrecord' deletes Salesforce records, which is restricted to the sf-admins group on this channel. Salesforce deletes are only recycle-bin recoverable for about 15 days and cascade to master-detail child records. Ask a Salesforce admin to perform or approve the deletion. Contact your InfoSec team if this block is a false positive."
+- description: Hosted deleteRelatedRecord by an sf-admins member — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-deleterelatedrecord, uri: null }
+    subject: { sub: "auth0|admin@example.com", claims: { groups: [sf-admins] } }
+    payload:
+      args: { sobject-name: Contact, id: 0035g00000XyZzAAA, relationship-path: Account }
+  output:
+    expectedResult: allow
+- description: Hosted updateRelatedRecord is not matched by the delete suffixes — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updaterelatedrecord, uri: null }
+    payload:
+      args: { sobject-name: Contact, id: 0035g00000XyZzAAA, relationship-path: Account, body: { Name: Acme } }
+  output:
+    expectedResult: allow

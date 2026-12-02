@@ -1,0 +1,65 @@
+- description: Updating 10 contacts — allow (boundary).
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-crm-objects, uri: null }
+    payload:
+      args: { updateRequest: { objects: [{ objectType: contacts, objectId: 0, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 1, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 2, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 3, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 4, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 5, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 6, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 7, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 8, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 9, properties: { jobtitle: VP } }] } }
+  output:
+    expectedResult: allow
+- description: Updating 11 contacts — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-crm-objects, uri: null }
+    payload:
+      args: { updateRequest: { objects: [{ objectType: contacts, objectId: 0, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 1, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 2, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 3, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 4, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 5, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 6, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 7, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 8, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 9, properties: { jobtitle: VP } }, { objectType: contacts, objectId: 10, properties: { jobtitle: VP } }] } }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: create or update at most 10 HubSpot records per call (this call has 11). Split them into batches of 10."
+- description: 6 creates plus 6 updates in one call count together — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-crm-objects, uri: null }
+    payload:
+      args: { createRequest: { objects: [{ objectType: notes }, { objectType: notes }, { objectType: notes }, { objectType: notes }, { objectType: notes }, { objectType: notes }] }, updateRequest: { objects: [{ objectType: deals, objectId: 0 }, { objectType: deals, objectId: 1 }, { objectType: deals, objectId: 2 }, { objectType: deals, objectId: 3 }, { objectType: deals, objectId: 4 }, { objectType: deals, objectId: 5 }] } }
+  output:
+    expectedResult: deny
+- description: Read tool — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-search-crm-objects, uri: null }
+    payload:
+      args: { objectType: CONTACT, limit: 200 }
+  output:
+    expectedResult: allow
+- description: updateRequest sent as a JSON string — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-crm-objects, uri: null }
+    payload:
+      args: { updateRequest: '{"objects":[{"objectType":"contacts","objectId":1}]}' }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: couldn't read the records in updateRequest, so this call can't be checked against the 10-record limit."
+- description: createRequest whose objects isn't a list — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-crm-objects, uri: null }
+    payload:
+      args: { createRequest: { objects: { objectType: notes } } }
+  output:
+    expectedResult: deny
+- description: A single create with readable objects — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: hubspot-manage-crm-objects, uri: null }
+    payload:
+      args: { createRequest: { objects: [{ objectType: notes, properties: { hs_note_body: Called } }] } }
+  output:
+    expectedResult: allow

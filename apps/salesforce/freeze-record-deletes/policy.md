@@ -26,8 +26,9 @@ description: |
   Three delete surfaces are covered:
 
   - **Salesforce Hosted MCP servers** (`sobject-all` / `sobject-deletes`):
-    `deleteSobjectRecord`, `deleteSobjectRecordByRelationship`, and `deleteChildRecord`
-    — denied by tool-name suffix for callers outside `sf-admins`.
+    `deleteSobjectRecord`, `deleteSobjectRecordByRelationship`, `deleteChildRecord`,
+    and `deleteRelatedRecord` — denied by tool-name suffix for callers outside
+    `sf-admins`.
   - **Community smn2gnt/MCP-Salesforce:** `delete_record` and `bulk_delete_records` —
     denied by tool-name suffix for callers outside `sf-admins`.
   - **Community tsmztech/mcp-server-salesforce:** `salesforce_dml_records` fronts every
@@ -68,6 +69,7 @@ description: |
 
   - `deletesobjectrecord`, `deletesobjectrecordbyrelationship` (hosted `sobject-all`)
   - `deletesobjectrecord`, `deletechildrecord` (hosted `sobject-deletes`)
+  - `deleterelatedrecord` (hosted `sobject-all`, as surfaced on the Dtwo gateway)
   - `delete_record`, `bulk_delete_records` (smn2gnt)
   - `salesforce_dml_records` (tsmztech) — argument-gated, see below
 
@@ -200,6 +202,13 @@ description: |
     your server coerces such values to a verb, confirm its behavior before relaxing
     this.
 
+  ## Changelog
+
+  - **2026-12-01** — Added the `deleterelatedrecord` suffix. The hosted
+    Salesforce server surfaces its relationship delete as
+    `salesforce-deleterelatedrecord` on the Dtwo gateway, which the earlier
+    suffix list missed, so a non-admin could delete a parent record through it.
+
   > **Compliance note.** This policy supports alignment with the cited framework controls **on the MCP path only**. No policy or bundle makes an organization compliant with any framework; web-UI, native-API, and in-app access are outside the gateway's reach by design. Validate against your own compliance program before relying on it.
 direction: ingress
 apps:
@@ -207,6 +216,7 @@ apps:
 industries: []
 bundles:
   - soc2
+  - marketing-stack
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -229,6 +239,8 @@ delete_suffixes := [
     "deletesobjectrecordbyrelationship",
     # Hosted sobject-deletes — delete a child record
     "deletechildrecord",
+    # Hosted sobject-all — delete a parent record reached through a relationship
+    "deleterelatedrecord",
     # Community smn2gnt — single-record delete
     "delete_record",
     # Community smn2gnt — bulk delete by id list
