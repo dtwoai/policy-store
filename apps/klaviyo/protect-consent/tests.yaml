@@ -1,0 +1,106 @@
+- description: Updating a profile's title — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-update-profile, uri: null }
+    payload:
+      args: { id: p_1, body: { data: { id: p_1, attributes: { title: CMO } } } }
+  output:
+    expectedResult: allow
+- description: Bulk unsuppress — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-bulk-unsuppress-profiles, uri: null }
+    payload:
+      args: { body: { data: { attributes: { profiles: { data: [{ attributes: { email: a@acme.com } }] } } } } }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: suppressions, unsubscribes and marketing consent in Klaviyo can only be changed by a person."
+- description: Bulk suppress (klaviyo2 prefix) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo2-bulk-suppress-profiles, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: suppressions, unsubscribes and marketing consent in Klaviyo can only be changed by a person."
+- description: Subscribe tool (forward guard) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo_subscribe_profile_to_marketing, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: suppressions, unsubscribes and marketing consent in Klaviyo can only be changed by a person."
+- description: Import that writes subscriptions — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-bulk-import-profiles, uri: null }
+    payload:
+      args: { body: { data: { attributes: { profiles: { data: [{ attributes: { email: a@acme.com, subscriptions: { email: { marketing: { consent: SUBSCRIBED } } } } }] } } } } }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: suppressions, unsubscribes and marketing consent in Klaviyo can only be changed by a person."
+- description: Import without subscriptions — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-bulk-import-profiles, uri: null }
+    payload:
+      args: { body: { data: { attributes: { profiles: { data: [{ attributes: { email: a@acme.com } }] } } } } }
+  output:
+    expectedResult: allow
+- description: Reading profiles with subscriptions included — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-profiles, uri: null }
+    payload:
+      args: { additional_fields_profile: [subscriptions] }
+  output:
+    expectedResult: allow
+- description: From review, body as a JSON string that writes subscriptions — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-create-or-update-profile, uri: null }
+    payload:
+      args: { body: '{"data":{"type":"profile","attributes":{"email":"a@acme.com","subscriptions":{"email":{"marketing":{"consent":"SUBSCRIBED"}}}}}}' }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: suppressions, unsubscribes and marketing consent in Klaviyo can only be changed by a person."
+- description: Body as a JSON string without subscriptions — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-update-profile, uri: null }
+    payload:
+      args: { id: p_1, body: '{"data":{"id":"p_1","attributes":{"title":"CMO"}}}' }
+  output:
+    expectedResult: allow
+- description: Profile write whose body isn't valid JSON — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-update-profile, uri: null }
+    payload:
+      args: { id: p_1, body: 'not json' }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: suppressions, unsubscribes and marketing consent in Klaviyo can only be changed by a person."
+- description: Profile write with no body — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-create-profile, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: suppressions, unsubscribes and marketing consent in Klaviyo can only be changed by a person."

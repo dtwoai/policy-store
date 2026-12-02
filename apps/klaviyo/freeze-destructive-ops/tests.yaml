@@ -1,0 +1,154 @@
+- description: Reading a flow — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-flow, uri: null }
+    payload:
+      args: { id: XVTP5Q }
+  output:
+    expectedResult: allow
+- description: Deleting a flow — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-delete-flow, uri: null }
+    payload:
+      args: { id: XVTP5Q }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: 'klaviyo_delete_flow' deletes or merges data in Klaviyo, or cancels a send in progress, and can't be undone. A person has to do this in Klaviyo."
+- description: Deleting a list (the word 'list' in the name doesn't make it a read) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo2-delete-list, uri: null }
+    payload:
+      args: { id: L1 }
+  output:
+    expectedResult: deny
+- description: Bulk deleting catalog items (klaviyo2 prefix) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo2-bulk-delete-catalog-items, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: deny
+- description: Merging profiles — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-merge-profiles, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: deny
+- description: Requesting profile deletion — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-request-profile-deletion, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: deny
+- description: Cancelling a send in progress — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-cancel-campaign-send, uri: null }
+    payload:
+      args: { id: job_1 }
+  output:
+    expectedResult: deny
+- description: Reading the status of a bulk delete job is a read — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-bulk-delete-catalog-items-job, uri: null }
+    payload:
+      args: { id: j1 }
+  output:
+    expectedResult: allow
+- description: Non-Klaviyo delete — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-deletesobjectrecord, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: Reading a bulk variant delete job is an exempt read — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo2-get-bulk-delete-variants-jobs, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: A tool starting with get that also deletes isn't exempt — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-and-delete-profile, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+- description: A list-verb tool that deletes isn't exempt — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-list-delete-members, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+- description: Exempt read under a server name with a hyphen (klaviyo-us) — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-us-get-bulk-delete-catalog-items-job, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: Name ending in an exempt tool's name without a word boundary isn't exempt — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-xget-bulk-delete-variants-job, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+- description: From review, server registered as klaviyo-list, delete tool — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-list-delete-flow, uri: null }
+    payload:
+      args: { id: XVTP5Q }
+  output:
+    expectedResult: deny
+- description: Server registered as klaviyo-list, bulk delete job read — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-list-get-bulk-delete-catalog-items-job, uri: null }
+    payload:
+      args: { id: j1 }
+  output:
+    expectedResult: allow
+- description: A future merge tool — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-merge-lists, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: deny

@@ -1,0 +1,28 @@
+- description: Editing a form — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-create-or-update-form, uri: null }
+    payload:
+      args: { body: {} }
+  output:
+    expectedResult: allow
+- description: Publishing a form — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-publish-form, uri: null }
+    payload:
+      args: { id: f_1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: publishing a Klaviyo form puts it live on your website. The agent can build and edit forms; a person publishes them in Klaviyo."
+- description: Unpublishing a form — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-unpublish-form, uri: null }
+    payload:
+      args: { id: f_1 }
+  output:
+    expectedResult: allow

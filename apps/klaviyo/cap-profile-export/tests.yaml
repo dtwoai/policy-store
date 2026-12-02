@@ -1,0 +1,51 @@
+- description: Profiles for a segment with page_size 50 — untouched.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-profiles-for-segment, uri: null }
+    payload:
+      args: { id: S1, page_size: 50 }
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: Profiles with no page_size — clamped to 100.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-profiles, uri: null }
+    payload:
+      args: { filter: 'equals(email,"a@acme.com")' }
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain: { page_size: 100 }
+- description: Profiles for a list with page_size 500 — clamped to 100.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo2-get-profiles-for-list, uri: null }
+    payload:
+      args: { id: L1, page_size: 500 }
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain: { page_size: 100 }
+- description: Downloading a profile export — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-download-for-profile-bulk-export-job, uri: null }
+    payload:
+      args: { id: job_1 }
+  output:
+    expectedResult: deny
+    expectedReason: "Blocked: bulk exports of Klaviyo profiles or events have to be downloaded by a person in Klaviyo, not pulled into the agent."
+- description: Reading a single profile — allow, untouched.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: klaviyo-get-profile, uri: null }
+    payload:
+      args: { id: p_1 }
+  output:
+    expectedResult: allow

@@ -57,7 +57,17 @@ description: |
   `_`-separated token in its name is one of: `create`, `update`, `upsert`,
   `add`, `remove`, `stop`, `delete`, `archive`, `merge`, `send`, `complete`,
   `skip`, `import`, `connect`, `purchase`, `manage`, `assign`, `enroll`,
-  `approve`, `mark`.
+  `approve`, `mark`, `edit`, `install`.
+
+  Apollo's AI-agent tools (`apollo_agent_*`) take a natural-language
+  instruction instead of a verb, so the ones that can change live data are
+  listed by name and denied: `agent_workflow_automation` (builds and runs
+  Plays, which can enroll contacts in sequences), `agent_fix_email_deliverability`
+  (changes mailbox settings), `agent_optimize_sequences`,
+  `agent_draft_sequence_copy` and `agent_plan_gtm_campaign` (draft and apply
+  sequence and campaign changes). Read-style agent tools such as
+  `agent_find_prospects`, `agent_research_and_analyze`,
+  `agent_analyze_performance` and `agent_poll_task` pass.
 
   Matching on verb tokens rather than a fixed tool list means new Apollo
   write tools are blocked without a policy edit. Apollo's hosted server
@@ -117,6 +127,23 @@ description: |
     the prefix.
   - **No identity-based exemptions.** All callers are read-only. To let a
     specific group write, add an exception gated on `input.subject.claims`.
+  - **Agent task follow-ups.** Any `apollo_agent_*` tool can continue a task
+    another agent tool started, including approving a change that task
+    proposed. The allowed read-style agent tools could in principle be used
+    that way. Apollo asks the user to confirm such changes, but the gateway
+    can't see what a follow-up instruction approves.
+
+  ## Changelog
+
+  - **2026-12-01** — Added the `edit` and `install` verbs (they caught
+    `website_visitor_domain_tracker_edit_domain` and `_install_script`, which
+    passed before) and a named deny list for the Apollo AI-agent tools that can
+    change live data. Three read tools whose names contain a write verb are
+    exempt: `apollo_emailer_messages_email_send_status`,
+    `apollo_email_account_purchase_index` and `apollo_domain_purchase_index`.
+    A tool is exempt only when its name ends in `_` plus one of those full
+    names, whatever server name comes before it. Any other tool with a write
+    verb is still denied.
 
   > **Compliance note.** This policy supports alignment with the cited framework controls **on the MCP path only**. No policy or bundle makes an organization compliant with any framework; web-UI, native-API, and in-app access are outside the gateway's reach by design. Validate against your own compliance program before relying on it.
 direction: ingress
@@ -145,14 +172,50 @@ _write_verbs := {
     "create", "update", "upsert", "add", "remove", "stop", "delete",
     "archive", "merge", "send", "complete", "skip", "import", "connect",
     "purchase", "manage", "assign", "enroll", "approve", "mark",
+    "edit", "install",
 }
+
+# Apollo AI-agent tools that build automations, change mailbox settings, or
+# draft and apply changes to sequences. Their names carry no write verb, but
+# they write to live Apollo data. Matched by suffix after `-` -> `_`.
+_agent_write_suffixes := {
+    "agent_workflow_automation",
+    "agent_fix_email_deliverability",
+    "agent_optimize_sequences",
+    "agent_draft_sequence_copy",
+    "agent_plan_gtm_campaign",
+}
+
+_tool_norm := replace(_tool, "-", "_")
 
 _is_apollo_tool if startswith(_tool, "apollo")
 
+# Known read tools whose names also contain a write verb. A tool is exempt
+# only when its name ends in `_` plus one of these full names, so the match
+# works whatever server name the gateway puts in front, and a tool that
+# merely ends in a read word (`..._update_status`) is still a write.
+_read_tools_with_write_verbs := {
+    "apollo_emailer_messages_email_send_status",
+    "apollo_email_account_purchase_index",
+    "apollo_domain_purchase_index",
+}
+
+_is_read_named if {
+    some name in _read_tools_with_write_verbs
+    endswith(_tool_norm, concat("", ["_", name]))
+}
+
 _is_write_tool if {
     _is_apollo_tool
+    not _is_read_named
     some token in regex.split(`[-_]`, _tool)
     token in _write_verbs
+}
+
+_is_write_tool if {
+    _is_apollo_tool
+    some suffix in _agent_write_suffixes
+    endswith(_tool_norm, suffix)
 }
 
 allow := false if _is_write_tool

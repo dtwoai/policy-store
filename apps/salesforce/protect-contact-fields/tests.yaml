@@ -38,3 +38,56 @@
   output:
     expectedResult: deny
     expectedReason: "Updating these protected fields on a Contact is not permitted through this gateway: email."
+- description: Contact reached through updaterelatedrecord (Case -> Contact) with a protected field — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updaterelatedrecord, uri: null }
+    payload:
+      args:
+        sobject-name: Case
+        id: 500xx0000000001
+        relationship-path: Contact
+        body: { HasOptedOutOfEmail: false }
+  output:
+    expectedResult: deny
+    expectedReason: "Updating these protected fields on a Contact is not permitted through this gateway: hasoptedoutofemail."
+- description: Polymorphic Who relationship from a Task is treated as a Contact (fail closed) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updaterelatedrecord, uri: null }
+    payload:
+      args:
+        sobject-name: Task
+        id: 00Txx0000000001
+        relationship-path: Who
+        body: { OwnerId: 005xx0000000001 }
+  output:
+    expectedResult: deny
+- description: Contact reached through updaterelatedrecord with only unprotected fields — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updaterelatedrecord, uri: null }
+    payload:
+      args:
+        sobject-name: Case
+        id: 500xx0000000001
+        relationship-path: Contact
+        body: { Description: Met at conference }
+  output:
+    expectedResult: allow
+- description: updaterelatedrecord to an Account parent is out of scope for this policy — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: salesforce-updaterelatedrecord, uri: null }
+    payload:
+      args:
+        sobject-name: Contact
+        id: 003xx0000000001
+        relationship-path: Account
+        body: { Phone: "+15555550100" }
+  output:
+    expectedResult: allow

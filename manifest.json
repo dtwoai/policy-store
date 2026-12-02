@@ -137,7 +137,8 @@
       "industries": [],
       "bundles": [
         "gtm-stack-hubspot",
-        "gtm-stack-salesforce"
+        "gtm-stack-salesforce",
+        "marketing-stack"
       ],
       "experimental": false,
       "tags": [
@@ -148,6 +149,31 @@
         "ingress"
       ],
       "policyChecksum": "sha256:2c068c401da6c0bf9377cfb45146d044da52c5cf1aea5857cc40a7209440a32e",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/apollo/guard-outreach",
+      "name": "Apollo Guard Outreach",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "apollo"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "apollo",
+        "outreach",
+        "human-in-the-loop",
+        "access-control",
+        "governance",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:5ed0dc7bf88a008ce62b024db4ec36975d33b63b02eb5c18289d81e6535ebd85",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -173,7 +199,7 @@
         "outreach",
         "ingress"
       ],
-      "policyChecksum": "sha256:fd6d046a26da2dc44f797b23119fa5b352b566b75e9e884e039eddca2348801c",
+      "policyChecksum": "sha256:d2dd778411805c10f889c92dc27db727371bec4859d67474b5ef6c4eba22cf87",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -569,7 +595,8 @@
       "industries": [],
       "bundles": [
         "gtm-stack-hubspot",
-        "gtm-stack-salesforce"
+        "gtm-stack-salesforce",
+        "marketing-stack"
       ],
       "experimental": false,
       "tags": [
@@ -595,7 +622,8 @@
       "industries": [],
       "bundles": [
         "gtm-stack-hubspot",
-        "gtm-stack-salesforce"
+        "gtm-stack-salesforce",
+        "marketing-stack"
       ],
       "experimental": false,
       "tags": [
@@ -2304,6 +2332,30 @@
       "minimumGatewayVersion": "1.0.0b24"
     },
     {
+      "path": "apps/hubspot/cap-batch-writes",
+      "name": "HubSpot Cap Batch Writes",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "hubspot"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "hubspot",
+        "batch-mutation",
+        "crm",
+        "governance",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:766d0255b30b8bb12fcbc3e18dfbe101a34976a91fd689f12267ad64b0fb4e0a",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
       "path": "apps/hubspot/cap-bulk-export",
       "name": "HubSpot Cap Bulk Export",
       "direction": "ingress",
@@ -2317,7 +2369,8 @@
         "hipaa",
         "pci-dss",
         "gdpr-ccpa",
-        "gtm-stack-hubspot"
+        "gtm-stack-hubspot",
+        "marketing-stack"
       ],
       "experimental": false,
       "tags": [
@@ -2357,6 +2410,31 @@
         "soc2"
       ],
       "policyChecksum": "sha256:61bf268f5c76551c996d77c84cc5ca8c398f671d279c1e9bd0e08d81e2885c56",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/hubspot/landing-pages-draft-only",
+      "name": "HubSpot Landing Pages Draft-Only",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "hubspot"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "hubspot",
+        "publication",
+        "deny-public-exposure",
+        "human-in-the-loop",
+        "governance",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:21b2c8079588c96a9c98e239141881ba3f1f600ce731d056538694962987c717",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -2413,7 +2491,9 @@
         "hubspot"
       ],
       "industries": [],
-      "bundles": [],
+      "bundles": [
+        "marketing-stack"
+      ],
       "experimental": false,
       "tags": [
         "hubspot",
@@ -2976,6 +3056,180 @@
         "gdpr-ccpa"
       ],
       "policyChecksum": "sha256:986e5a061ed2a667d4950e82b24909c491ea57219ebde0aa32696c54acde1ebc",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/klaviyo/cap-audience-changes",
+      "name": "Klaviyo Cap Audience Changes",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "klaviyo"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "klaviyo",
+        "batch-mutation",
+        "contacts",
+        "governance",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:7044c836699afeb877dd476c863b7a26c15ce96897ec83e96a0bfc181b094c4b",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/klaviyo/cap-profile-export",
+      "name": "Klaviyo Cap Profile Export",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "klaviyo"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "klaviyo",
+        "cap-bulk-export",
+        "pii",
+        "data-minimisation",
+        "transform",
+        "ingress",
+        "gdpr-ccpa"
+      ],
+      "policyChecksum": "sha256:6dc624f8da9fd9c369d3d905438a548bf5d1a253e3ee660e45965180995ac717",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/klaviyo/forms-draft-only",
+      "name": "Klaviyo Forms Draft-Only",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "klaviyo"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "klaviyo",
+        "publication",
+        "deny-public-exposure",
+        "human-in-the-loop",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:0870c47efc7dd4d8747f30c177ac32325cd1c83c1532c2ed4242d7a06e8cc3a9",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/klaviyo/freeze-destructive-ops",
+      "name": "Klaviyo Freeze Destructive Ops",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "klaviyo"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "klaviyo",
+        "freeze-destructive-ops",
+        "integrity",
+        "governance",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:cb1651c98b5745e5febaeaee6ac0818a8c863c893e8587c3f17076db8d9af8a0",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/klaviyo/lock-sending-infrastructure",
+      "name": "Klaviyo Lock Sending Infrastructure",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "klaviyo"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "klaviyo",
+        "secrets",
+        "block-secrets",
+        "email",
+        "governance",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:81e3d4bf7f0e214e6d87a39b0cadf9ccdaea9824fff2e45e975d16f1ce93c761",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/klaviyo/protect-consent",
+      "name": "Klaviyo Protect Consent",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "klaviyo"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "klaviyo",
+        "consent",
+        "privacy",
+        "contacts",
+        "governance",
+        "ingress",
+        "gdpr-ccpa"
+      ],
+      "policyChecksum": "sha256:402336b23e7555a849d0d9787df7e1994e9adda7872ab046d230ea660c761f43",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/klaviyo/require-human-send",
+      "name": "Klaviyo Require Human Send",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "klaviyo"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "klaviyo",
+        "email",
+        "outreach",
+        "human-in-the-loop",
+        "guard-external-send",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:0c71c97db8aa98b01e2f105f7cf53731e1cfb8be64404c32a76db15d22797c4f",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -4144,7 +4398,8 @@
         "hipaa",
         "pci-dss",
         "gdpr-ccpa",
-        "gtm-stack-salesforce"
+        "gtm-stack-salesforce",
+        "marketing-stack"
       ],
       "experimental": false,
       "tags": [
@@ -4197,7 +4452,8 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "marketing-stack"
       ],
       "experimental": true,
       "tags": [
@@ -4207,7 +4463,7 @@
         "crm",
         "soc2"
       ],
-      "policyChecksum": "sha256:cb4a95da71019757822fbb9f01b50110685a33a680bf7621e6cbf97036379742",
+      "policyChecksum": "sha256:68c80440698a468c2c038fd0466bf3db7756fb92141b28e28284758ca7fdab34",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -4247,7 +4503,8 @@
       "industries": [],
       "bundles": [
         "soc2",
-        "gdpr-ccpa"
+        "gdpr-ccpa",
+        "marketing-stack"
       ],
       "experimental": false,
       "tags": [
@@ -4261,7 +4518,33 @@
         "gdpr-ccpa",
         "iso27001-nist"
       ],
-      "policyChecksum": "sha256:79693cf553dae7659bbe8832bab9932b5d07f693437d06c7433d396c3a5b053f",
+      "policyChecksum": "sha256:00dae79c240187687ce2fc22f9bfc50758c454d5cc1dc80b620192346fbf9bf0",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/salesforce/protect-lead-fields",
+      "name": "Salesforce Protect Lead Fields",
+      "direction": "ingress",
+      "publishedAt": "2026-12-01",
+      "apps": [
+        "salesforce"
+      ],
+      "industries": [],
+      "bundles": [
+        "marketing-stack"
+      ],
+      "experimental": true,
+      "tags": [
+        "salesforce",
+        "contacts",
+        "pii",
+        "consent",
+        "access-control",
+        "governance",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:e3be58a734b641ebc51cff1cf298f6ea930a91b1e5d7d5b88e25d44dc80d60e1",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -5658,6 +5941,7 @@
     "hubspot": "apps/hubspot",
     "intercom": "apps/intercom",
     "jira": "apps/jira",
+    "klaviyo": "apps/klaviyo",
     "linear": "apps/linear",
     "monday": "apps/monday",
     "ms365": "apps/ms365",
@@ -5684,6 +5968,7 @@
     "gtm-stack-hubspot": "bundles/gtm-stack-hubspot",
     "gtm-stack-salesforce": "bundles/gtm-stack-salesforce",
     "hipaa": "bundles/hipaa",
+    "marketing-stack": "bundles/marketing-stack",
     "pci-dss": "bundles/pci-dss",
     "soc2": "bundles/soc2",
     "sox": "bundles/sox"

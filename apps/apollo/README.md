@@ -7,7 +7,8 @@ Reusable Dtwo policies for Apollo.io's MCP server — the Apollo-hosted remote s
 | Policy | Direction | Purpose | Framework bundles |
 | ------ | --------- | ------- | ----------------- |
 | [read-only](./read-only/policy.md) | ingress | Block every Apollo write — record creates and updates, sequence enrollment, email sends, imports, purchases; search and enrichment pass through. | gtm-stack-hubspot, gtm-stack-salesforce |
-| [cap-search](./cap-search/policy.md) | ingress | Clamp Apollo search `per_page` to 50 (transform-only); reads still work, in smaller pages. | gtm-stack-hubspot, gtm-stack-salesforce |
+| [cap-search](./cap-search/policy.md) | ingress | Clamp Apollo search `per_page` to 50 (transform-only); reads still work, in smaller pages. | gtm-stack-hubspot, gtm-stack-salesforce, marketing-stack |
+| [guard-outreach](./guard-outreach/policy.md) | ingress | Read-only's verb rule plus an allow list of drafting tools: the agent can create and update contacts, accounts, deals, tasks and labels, draft emails, log calls, and edit sequences while they're off. Every other write, including sends, enrollment, activation, deletes, bulk creates and purchases, is denied. Use instead of `read-only`, not with it. | marketing-stack |
 
 ## Tool naming on the Dtwo gateway
 

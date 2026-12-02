@@ -116,3 +116,120 @@
       args: { contact_ids: ["c_1"], type: call }
   output:
     expectedResult: deny
+- description: Editing a website-visitor tracking domain (edit verb) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-website-visitor-domain-tracker-edit-domain, uri: null }
+    payload:
+      args: { id: d_1, domain: acme.com }
+  output:
+    expectedResult: deny
+- description: Getting the website-visitor install script (install verb) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-website-visitor-domain-tracker-install-script, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+- description: Agent workflow automation (builds Plays that can enroll contacts) — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-agent-workflow-automation, uri: null }
+    payload:
+      args: { instruction: "When a contact opens an email, add them to the Q4 sequence" }
+  output:
+    expectedResult: deny
+- description: Agent deliverability fixer (changes mailbox settings), snake_case name — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo_agent_fix_email_deliverability, uri: null }
+    payload:
+      args: { instruction: "Fix my bounce rate" }
+  output:
+    expectedResult: deny
+- description: Agent prospect finder is a read — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-agent-find-prospects, uri: null }
+    payload:
+      args: { instruction: "VPs of Marketing at Series B fintech companies" }
+  output:
+    expectedResult: allow
+- description: Agent task polling is a read — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-agent-poll-task, uri: null }
+    payload:
+      args: { task_id: 66e34b81740c50074e3d1bd4 }
+  output:
+    expectedResult: allow
+- description: Email send-status lookup is a read even though it contains 'send' — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-emailer-messages-email-send-status, uri: null }
+    payload:
+      args: { id: m_1 }
+  output:
+    expectedResult: allow
+- description: Listing purchased mailboxes is a read — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo_email_account_purchase_index, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: Domain purchase listing is an exempt read — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-domain-purchase-index, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: Write tool whose name ends in a read word (status) is still a write — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-contacts-update-status, uri: null }
+    payload:
+      args: { id: c_1, status: active }
+  output:
+    expectedResult: deny
+- description: Send tool whose name ends in a read word (search) is still a write — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-emailer-campaigns-bulk-send-search, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
+- description: Exempt read under a server name with a hyphen (apollo-prod) — allow.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-prod-apollo-email-account-purchase-index, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: allow
+- description: Name ending in an exempt tool's name without a word boundary isn't exempt — deny.
+  input:
+    action: tool_pre_invoke
+    mode: input
+    resource: { type: tool, name: apollo-apollo-bulkapollo-email-account-purchase-index, uri: null }
+    payload:
+      args: {}
+  output:
+    expectedResult: deny
