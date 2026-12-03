@@ -471,3 +471,236 @@
   transformedArgsContain:
     driveId: b!abc
     driveItemId: 01XYZ
+
+# Hyphenated tool names as the gateway actually sends them (added 2026-12).
+- description: Specific-people link naming an outside address — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-drive-item-share-link
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-drive-item-share-link
+      args:
+        driveId: d1
+        driveItemId: i1
+        body:
+          type: view
+          scope: users
+          recipients:
+          - email: bob@outsider.com
+  output:
+    expectedResult: deny
+    expectedReason: 'This share link names recipients outside the corporate domain allowlist:
+      bob@outsider.com. Create the link for organization members instead, or ask a member
+      of the collab-admins group to share externally. Contact your InfoSec team if a domain
+      should be added to the allowlist.'
+- description: Specific-people link mixing an internal and an outside address — deny, naming
+    only the outside one.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-drive-item-share-link
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-drive-item-share-link
+      args:
+        driveId: d1
+        driveItemId: i1
+        body:
+          type: edit
+          scope: users
+          recipients:
+          - email: amy@example.com
+          - email: Bob@Outsider.com
+  output:
+    expectedResult: deny
+    expectedReason: 'This share link names recipients outside the corporate domain allowlist:
+      bob@outsider.com. Create the link for organization members instead, or ask a member
+      of the collab-admins group to share externally. Contact your InfoSec team if a domain
+      should be added to the allowlist.'
+- description: Specific-people link with recipients given as plain strings — outside address
+    denied.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-drive-item-share-link
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-drive-item-share-link
+      args:
+        driveId: d1
+        driveItemId: i1
+        body:
+          type: view
+          scope: users
+          recipients:
+          - bob@outsider.com
+  output:
+    expectedResult: deny
+    expectedReason: 'This share link names recipients outside the corporate domain allowlist:
+      bob@outsider.com. Create the link for organization members instead, or ask a member
+      of the collab-admins group to share externally. Contact your InfoSec team if a domain
+      should be added to the allowlist.'
+- description: Specific-people link with recipients at the top level of args — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-drive-item-share-link
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-drive-item-share-link
+      args:
+        driveId: d1
+        driveItemId: i1
+        recipients:
+        - email: bob@outsider.com
+        body:
+          type: view
+          scope: users
+  output:
+    expectedResult: deny
+    expectedReason: 'This share link names recipients outside the corporate domain allowlist:
+      bob@outsider.com. Create the link for organization members instead, or ask a member
+      of the collab-admins group to share externally. Contact your InfoSec team if a domain
+      should be added to the allowlist.'
+- description: Specific-people link naming a recipient by objectId only — unverifiable, deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-drive-item-share-link
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-drive-item-share-link
+      args:
+        driveId: d1
+        driveItemId: i1
+        body:
+          type: view
+          scope: users
+          recipients:
+          - objectId: 0f3c-1234
+  output:
+    expectedResult: deny
+    expectedReason: This share link names a recipient without an email address (such as an
+      objectId or alias), so the corporate-domain check cannot verify it. Create the link
+      using recipient email addresses, or ask a member of the collab-admins group to create
+      it.
+- description: Specific-people link naming only internal addresses — allow (expiry injected).
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-drive-item-share-link
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-drive-item-share-link
+      args:
+        driveId: d1
+        driveItemId: i1
+        body:
+          type: view
+          scope: users
+          recipients:
+          - email: amy@example.com
+  output:
+    expectedResult: allow
+  transformApplied: true
+- description: Specific-people link to an outside address by a collab-admins member — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-drive-item-share-link
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - collab-admins
+    payload:
+      name: ms365-create-drive-item-share-link
+      args:
+        driveId: d1
+        driveItemId: i1
+        body:
+          type: view
+          scope: users
+          recipients:
+          - email: bob@outsider.com
+  output:
+    expectedResult: allow
+- description: Organization link with no recipients — allow (expiry injected).
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-drive-item-share-link
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-drive-item-share-link
+      args:
+        driveId: d1
+        driveItemId: i1
+        body:
+          type: view
+          scope: organization
+  output:
+    expectedResult: allow
+  transformApplied: true

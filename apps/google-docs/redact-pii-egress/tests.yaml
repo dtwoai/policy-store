@@ -1,0 +1,136 @@
+# Transform-only egress policy: every case expects allow.
+- description: Google official read_doc (google-docs-read-doc) — email and phone redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: google-docs-read-doc
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: google-docs-read-doc
+      text:
+      - Contact jane.doe@example.com or 415-555-0123
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Contact [REDACTED-EMAIL] or [REDACTED-PHONE]
+- description: Underscore spelling behind another server name (docs-read_doc) — SSN redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: docs-read_doc
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: docs-read_doc
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - SSN [REDACTED-SSN]
+- description: taylorwilsdon get_doc_content — SSN redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: gws-get_doc_content
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: gws-get_doc_content
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - SSN [REDACTED-SSN]
+- description: privacy-reviewers member — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: google-docs-read-doc
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - privacy-reviewers
+    payload:
+      name: google-docs-read-doc
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: Write tool response (google-docs-update-doc) — out of scope, no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: google-docs-update-doc
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: google-docs-update-doc
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: Nothing to redact — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: google-docs-read-doc
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: google-docs-read-doc
+      text:
+      - Meeting notes, nothing sensitive
+  output:
+    expectedResult: allow
+  transformApplied: false

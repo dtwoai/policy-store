@@ -216,6 +216,7 @@ apps:
 industries: []
 bundles:
   - soc2
+  - productivity-stack-google
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24

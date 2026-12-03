@@ -1,0 +1,205 @@
+# Transform-only egress policy: every case expects allow.
+- description: Google official get_thread (mail-get-thread) — SSN and phone redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-get-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: mail-get-thread
+      text:
+      - SSN 123-45-6789, call 415-555-0123
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - SSN [REDACTED-SSN], call [REDACTED-PHONE]
+- description: Google official get_message — Luhn-valid card number redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-get-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: mail-get-message
+      text:
+      - Card 4111 1111 1111 1111 on file
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Card [REDACTED-PAN] on file
+- description: Underscore spelling (gmail-search_threads) — valid IBAN redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: gmail-search_threads
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: gmail-search_threads
+      text:
+      - Wire to DE89370400440532013000 today
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Wire to [REDACTED-IBAN] today
+- description: Draft bodies (mail-list-drafts) — SSN redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-list-drafts
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: mail-list-drafts
+      text:
+      - 'Draft: my SSN is 123-45-6789'
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - 'Draft: my SSN is [REDACTED-SSN]'
+- description: GongRzhe read_email — SSN redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: gmail-read_email
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: gmail-read_email
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - SSN [REDACTED-SSN]
+- description: Email addresses are kept — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-get-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: mail-get-thread
+      text:
+      - 'From jane.doe@example.com: lunch?'
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: pii-readers member sees unredacted mail — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-get-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - pii-readers
+    payload:
+      name: mail-get-thread
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: Out-of-scope tool (mail-list-labels) — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-list-labels
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: mail-list-labels
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: Ingress call to a matching tool — no transform on the input path.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-get-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-get-thread
+      args:
+        threadId: '1'
+  output:
+    expectedResult: allow
+  transformApplied: false

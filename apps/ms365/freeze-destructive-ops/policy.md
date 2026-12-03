@@ -118,6 +118,7 @@ industries: []
 bundles:
   - sox
   - soc2
+  - productivity-stack-ms365
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24

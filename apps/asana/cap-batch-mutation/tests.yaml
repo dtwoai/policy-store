@@ -355,3 +355,111 @@
           - { name: t10 }
   output:
     expectedResult: allow
+
+# Hyphenated tool names as the gateway actually sends them (added 2026-12).
+- description: Hyphenated batch update over the ceiling (asana-update-tasks, 11 tasks) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-tasks
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-tasks
+      args:
+        tasks:
+        - task: '0'
+        - task: '1'
+        - task: '2'
+        - task: '3'
+        - task: '4'
+        - task: '5'
+        - task: '6'
+        - task: '7'
+        - task: '8'
+        - task: '9'
+        - task: '10'
+  output:
+    expectedResult: deny
+- description: Hyphenated batch create over the ceiling (asana-create-tasks, 11 tasks) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-create-tasks
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-create-tasks
+      args:
+        tasks:
+        - name: t0
+        - name: t1
+        - name: t2
+        - name: t3
+        - name: t4
+        - name: t5
+        - name: t6
+        - name: t7
+        - name: t8
+        - name: t9
+        - name: t10
+  output:
+    expectedResult: deny
+- description: Hyphenated batch update within the ceiling (asana-update-tasks, 3 tasks) —
+    allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-tasks
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-tasks
+      args:
+        tasks:
+        - task: '0'
+        - task: '1'
+        - task: '2'
+  output:
+    expectedResult: allow
+- description: Hyphenated single-object read (asana-get-tasks) — allow, not a batch write.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-get-tasks
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-get-tasks
+      args:
+        project: '1'
+  output:
+    expectedResult: allow

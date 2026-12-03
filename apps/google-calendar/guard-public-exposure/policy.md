@@ -87,7 +87,10 @@ description: |
   - `visibility` defaults to `""` (compared case-insensitively to `"public"`,
     ignoring surrounding whitespace).
   - `guestsCanModify`, `guestsCanInviteOthers`, `anyoneCanAddSelf` default to
-    `false`.
+    `false`. Each is checked at the top level of `args` **and** inside a nested
+    `guestPermissions` object, which is where Google's official Calendar MCP
+    server puts the guest flags (`{"guestPermissions": {"guestsCanModify":
+    true}}`).
 
   Boolean flags match `true` whether sent as a JSON boolean, as the string
   `"true"` or `"1"` (any casing, surrounding whitespace ignored — some clients
@@ -207,6 +210,7 @@ industries: []
 bundles:
   - soc2
   - gdpr-ccpa
+  - productivity-stack-google
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -260,25 +264,37 @@ malformed_args if {
 	raw_args != null
 }
 
+# Where the guest flags can live. Google's official Calendar MCP server nests
+# them in a `guestPermissions` object ({"guestPermissions": {"guestsCanModify":
+# true}}); other servers send them at the top level. Both are checked, and the
+# snake_case `guest_permissions` spelling is accepted too.
+flag_sources contains tool_args
+
+flag_sources contains nested if {
+	some container in {"guestPermissions", "guest_permissions"}
+	nested := object.get(tool_args, container, {})
+	is_object(nested)
+}
+
 # A flag counts as "on" when it is boolean true, the string "true" or "1"
 # (compared case-insensitively, ignoring surrounding whitespace — some clients
 # coerce booleans to strings on the wire), or the number 1 (numeric-boolean
 # clients).
 flag_true(key) if {
-	object.get(tool_args, key, false) == true
+	some src in flag_sources
+	truthy(object.get(src, key, false))
 }
 
-flag_true(key) if {
-	v := object.get(tool_args, key, false)
+truthy(v) if v == true
+
+truthy(v) if {
 	is_string(v)
 	truthy_strings[lower(trim_space(v))]
 }
 
-truthy_strings := {"true", "1"}
+truthy(v) if v == 1
 
-flag_true(key) if {
-	object.get(tool_args, key, false) == 1
-}
+truthy_strings := {"true", "1"}
 
 # --- Exposure / delegation detections -----------------------------------------
 public_visibility if {

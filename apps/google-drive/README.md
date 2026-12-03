@@ -11,7 +11,7 @@ Reusable DTwo policies for Google Drive MCP servers (Google's official Drive MCP
 | [fence-restricted-folders](./fence-restricted-folders/policy.md)           | ingress   | Fence an admin-maintained denylist of restricted file/folder IDs off the agent channel for both reads and writes. | soc2, hipaa, gdpr-ccpa, sox             |
 | [freeze-destructive-ops](./freeze-destructive-ops/policy.md)               | ingress   | Deny destructive Drive tool calls (delete file/folder/sheet/range/slide) unless the caller is in the admin group. | soc2, hipaa, gdpr-ccpa, sox             |
 | [guard-acl-recon](./guard-acl-recon/policy.md)                             | ingress   | Deny `get_file_permissions` ACL-reconnaissance calls unless the caller's IdP `groups` claim contains `infosec`. | soc2                                       |
-| [redact-pii-egress](./redact-pii-egress/policy.md)                         | egress    | Redact PII from Drive file-content responses to fixed tokens before they reach the agent (transform-only).      | soc2, hipaa, gdpr-ccpa                     |
+| [redact-pii-egress](./redact-pii-egress/policy.md)                         | egress    | Redact PII from Drive file-content responses to fixed tokens before they reach the agent (transform-only).      | soc2, hipaa, gdpr-ccpa, productivity-stack-google |
 | [role-gate-writes](./role-gate-writes/policy.md)                           | ingress   | Gate every write-class Drive tool behind an authorized IdP group; read-class tools pass through freely.          | soc2, hipaa, pci-dss, gdpr-ccpa, sox      |
 
 ## Tool naming on the DTwo gateway

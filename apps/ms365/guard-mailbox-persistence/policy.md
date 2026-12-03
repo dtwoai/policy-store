@@ -18,7 +18,7 @@ description: |
 
   ## What it does
 
-  Unconditionally denies the classic business-email-compromise (BEC) persistence surface in Microsoft 365: creating or updating Outlook mail rules, changing mailbox settings, and creating Microsoft Graph change-notification subscriptions (webhooks). All other tool calls pass through unchanged.
+  Unconditionally denies the classic business-email-compromise (BEC) persistence surface in Microsoft 365: creating or updating Outlook mail rules, changing mailbox settings, creating Microsoft Graph change-notification subscriptions (webhooks), and sharing the calendar or adding a calendar delegate. All other tool calls pass through unchanged.
 
   Mail rules can silently auto-forward incoming mail to an external address or delete/hide it (the hide-and-forward filter attackers plant after a compromise). Mailbox-settings changes can enable automatic external forwarding for the whole mailbox. A Graph subscription is a standing webhook that streams change notifications to an attacker-controlled URL — a persistent exfiltration channel that survives the session that created it.
 
@@ -45,6 +45,7 @@ description: |
   - `*update-mail-rule`
   - `*update-mailbox-settings`
   - `*create-subscription` (the Graph change-notification webhook)
+  - `*create-my-calendar-permission` and `*update-my-calendar-permission` (sharing the user's calendar or adding a delegate)
 
   These suffixes are verified names from the softeria `ms-365-mcp-server` inventory (observed live behind a gateway with the `ms365-` prefix, e.g. `ms365-create-mail-rule`). The DTwo gateway prefixes tool names with the configured MCP server name, and that prefix — and the separator it uses — is not standardized, so the policy anchors on the bare verb-noun suffix (no leading `-`). This matches whether the gateway joins the prefix with a hyphen (`ms365-create-mail-rule`), a dot or underscore (`ms365.create-mail-rule`, `ms365_create-mail-rule`), or exposes the unprefixed name (`create-mail-rule`). No benign ms365 tool ends in these suffixes — the read counterparts are `list-mail-rules`, `get-mailbox-settings`, and `get`/`list-subscription(s)` — so there are no false positives. Verify the exact names your gateway sends with the dump-input debug technique before relying on this in production.
 
@@ -107,6 +108,7 @@ apps:
 industries: []
 bundles:
   - soc2
+  - productivity-stack-ms365
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -149,9 +151,22 @@ is_persistence_tool if {
     endswith(lower(input.resource.name), "create-subscription")
 }
 
+# Calendar sharing and delegation. A delegate with write access can act on the
+# user's calendar (and, for delegateWith*Access roles, read private events)
+# long after the session ends — the same standing-access problem as a
+# forwarding rule.
+is_delegation_tool if {
+    endswith(lower(input.resource.name), "create-my-calendar-permission")
+}
+
+is_delegation_tool if {
+    endswith(lower(input.resource.name), "update-my-calendar-permission")
+}
+
 # Allow everything that is not a mailbox-persistence tool.
 allow if {
     not is_persistence_tool
+    not is_delegation_tool
 }
 
 # No allow rule exists for persistence tools: the deny is unconditional.
@@ -160,6 +175,10 @@ allow if {
 
 reasons contains "Mailbox rules, mailbox settings, and Graph change-notification subscriptions must be configured by a human in Outlook or the Microsoft 365 admin center — agents are not permitted to create or modify them. This attempt has been flagged for security review. Contact your InfoSec team if you believe this block is a mistake." if {
     is_persistence_tool
+}
+
+reasons contains "Calendar sharing and delegate access must be set up by a human in Outlook — agents are not permitted to share a calendar or add a delegate. Contact your InfoSec team if you believe this block is a mistake." if {
+    is_delegation_tool
 }
 
 reason := joined if {

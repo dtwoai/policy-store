@@ -98,14 +98,20 @@ description: |
   tools), with `input.tool_metadata.name` as a fallback. Suffix matching keeps
   the policy portable across gateway server-name prefixes (the DTwo gateway
   prefixes tool names with the configured MCP server name, e.g.
-  `gdrive-read_file_content`).
+  `drive-read-file-content`).
+
+  Names are normalized before matching: lowercased, with underscores folded
+  to hyphens. The gateway converts the server's snake_case tool names to
+  hyphens, so Google's `read_file_content` arrives as
+  `drive-read-file-content`; folding means the hyphenated and underscored
+  spellings are matched the same way.
 
   The suffix set covers the content-returning tools of all three live Drive
   MCP server families:
 
   - **Google official Drive MCP server / Anthropic-hosted Claude connector:**
-    `-read_file_content`, `-download_file_content`
-  - **isaacphi/mcp-gdrive:** `-gdrive_read_file`, `-gsheets_read`
+    `-read-file-content`, `-download-file-content`
+  - **isaacphi/mcp-gdrive:** `-gdrive-read-file`, `-gsheets-read`
   - **piotr-agier/google-drive-mcp** (camelCase names, lowercased by the
     match): `-downloadfile`, `-readgoogledoc`, `-readgoogledocpaginated`,
     `-getgooglesheetcontent`, `-getgoogleslidescontent`
@@ -238,12 +244,12 @@ description: |
     parser: verify your gateway's actual block shape with the dump-input
     technique, and if it emits structured blocks, flatten them upstream or add
     an object-aware redaction step before relying on this policy.
-  - **Suffix matching assumes the hyphen server-name prefix.** The suffix set
-    is anchored with a leading hyphen (`-read_file_content`), matching the
-    documented gateway naming `<server-name>-<tool-name>`. A deployment that
-    joins the prefix with a different separator (e.g. `gdrive_read_file_content`)
-    or exposes an unprefixed bare tool name will *not* match and the response
-    will pass through unredacted. Confirm the exact emitted names with the
+  - **Suffix matching assumes a server-name prefix.** The suffix set is
+    anchored with a leading hyphen (`-read-file-content`), matching the
+    documented gateway naming `<server-name>-<tool-name>`. Because underscores
+    are folded to hyphens first, a `_` separator is matched too. A deployment
+    that exposes an unprefixed bare tool name (`read_file_content`) will *not*
+    match and the response will pass through unredacted. Confirm the exact emitted names with the
     dump-input technique and adjust `pii_read_suffixes` if your gateway differs.
   - **Group names are placeholders — replace `privacy-reviewers` with your
     IdP's group name at import time.** The exemption expects the `groups`
@@ -265,6 +271,7 @@ bundles:
   - soc2
   - hipaa
   - gdpr-ccpa
+  - productivity-stack-google
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -287,15 +294,23 @@ default allow := true
 # configured MCP server name (e.g. `gdrive-read_file_content`), so we match by
 # suffix; the leading hyphen keeps generic verbs from matching unrelated
 # tools once the prefix is stripped.
+#
+# Names are normalized before matching: lowercased, with underscores folded to
+# hyphens. The gateway converts the server's snake_case tool names to hyphens
+# (Google's `read_file_content` arrives as `drive-read-file-content`), so an
+# underscore-only suffix would miss every real call. Folding underscores also
+# covers deployments that join the server prefix with an underscore.
 # -----------------------------------------------------------------------------
+
+normalize_name(raw) := replace(lower(raw), "_", "-")
 
 pii_read_suffixes := {
     # Google official Drive MCP server + Anthropic-hosted Claude connector
-    "-read_file_content",
-    "-download_file_content",
+    "-read-file-content",
+    "-download-file-content",
     # isaacphi/mcp-gdrive
-    "-gdrive_read_file",
-    "-gsheets_read",
+    "-gdrive-read-file",
+    "-gsheets-read",
     # piotr-agier/google-drive-mcp (camelCase tool names, lowercased here)
     "-downloadfile",
     "-readgoogledoc",
@@ -307,7 +322,7 @@ pii_read_suffixes := {
 is_pii_read_tool if {
     input.mode == "output"
     some suffix in pii_read_suffixes
-    endswith(lower(object.get(object.get(input, "resource", {}), "name", "")), suffix)
+    endswith(normalize_name(object.get(object.get(input, "resource", {}), "name", "")), suffix)
 }
 
 is_pii_read_tool if {
@@ -316,7 +331,7 @@ is_pii_read_tool if {
     input.mode == "output"
     some suffix in pii_read_suffixes
     meta := object.get(input, "tool_metadata", {})
-    endswith(lower(object.get(meta, "name", "")), suffix)
+    endswith(normalize_name(object.get(meta, "name", "")), suffix)
 }
 
 # -----------------------------------------------------------------------------

@@ -6,6 +6,7 @@ Reusable DTwo policies for Gmail MCP servers. The Gmail MCP surface spans three 
 
 | Policy | Direction | Purpose | Framework bundles |
 | --- | --- | --- | --- |
+| [block-trash](./block-trash/policy.md) | ingress | Deny moving mail to the Trash — the trash tools and adding the `TRASH` label — so a mistaken or injected cleanup can't lose mail when Gmail empties the Trash. | productivity-stack-google |
 | [cap-bulk-export](./cap-bulk-export/policy.md) | ingress | Deny batch content reads above the ID-array cap and clamp search `maxResults`, throttling mass mailbox harvesting. | soc2, hipaa, gdpr-ccpa |
 | [filter-blocked-senders](./filter-blocked-senders/policy.md) | egress | Strip messages from listed senders or domains out of mailbox reads; a thread left with nothing is dropped (transform-only). | — |
 | [filter-dormant-threads](./filter-dormant-threads/policy.md) | egress | Empty direct thread/message reads of conversations with no recent activity; one recent message keeps the whole thread (transform-only). | — |
@@ -15,6 +16,7 @@ Reusable DTwo policies for Gmail MCP servers. The Gmail MCP surface spans three 
 | [guard-mailbox-persistence](./guard-mailbox-persistence/policy.md) | ingress | Block Gmail filter creation, the classic auto-forward / auto-delete exfiltration-persistence primitive. | — |
 | [mask-pan-egress](./mask-pan-egress/policy.md) | egress | Mask payment-card-number shapes in email content returned to agents by mailbox-read tools (transform-only). | pci-dss, gdpr-ccpa |
 | [recent-search-only](./recent-search-only/policy.md) | ingress | Rewrite thread searches to prepend a `newer_than:` recency term, so Gmail itself returns only recent correspondence (transform-only). | — |
+| [redact-pii-egress](./redact-pii-egress/policy.md) | egress | Redact SSNs, Luhn-valid card numbers, valid IBANs and phone numbers from email the agent reads; email addresses are kept (transform-only). | productivity-stack-google |
 | [role-gate-writes](./role-gate-writes/policy.md) | ingress | Make Gmail read-only by default: verified read tools pass for everyone, every write/send/label/filter/delete tool is denied. | soc2, hipaa, pci-dss, gdpr-ccpa, sox |
 
 ## Tool naming on the DTwo gateway

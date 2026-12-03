@@ -7,9 +7,9 @@ Reusable DTwo policies for Google Calendar MCP servers — Google's official rem
 | Policy | Direction | Purpose | Framework bundles |
 | ------ | --------- | ------- | ----------------- |
 | [guard-external-attendees](./guard-external-attendees/policy.md) | ingress | Deny event-write calls (create/update/`manage_event`) that invite any attendee whose domain is outside the corporate allowlist; closes the calendar-invite exfil channel. | soc2, hipaa, gdpr-ccpa |
-| [guard-public-exposure](./guard-public-exposure/policy.md) | ingress | Deny create/update calls that set `visibility: public` or hand edit / invite / self-add control to guests. | soc2 |
-| [freeze-destructive-events](./freeze-destructive-events/policy.md) | ingress | Deny event deletes (including `manage_event` delete actions) for non-admins, and deny recurring-series-wide changes for everyone. | soc2, hipaa, gdpr-ccpa, sox |
-| [redact-attendee-pii](./redact-attendee-pii/policy.md) | egress | Redact attendee emails and names, meeting-join links, and PII/PHI in calendar read responses (transform-only); reads still return, scrubbed. | soc2, hipaa, gdpr-ccpa |
+| [guard-public-exposure](./guard-public-exposure/policy.md) | ingress | Deny create/update calls that set `visibility: public` or hand edit / invite / self-add control to guests. | soc2, productivity-stack-google |
+| [freeze-destructive-events](./freeze-destructive-events/policy.md) | ingress | Deny event deletes (including `manage_event` delete actions) for non-admins, and deny recurring-series-wide changes for everyone. | soc2, hipaa, gdpr-ccpa, sox, productivity-stack-google |
+| [redact-attendee-pii](./redact-attendee-pii/policy.md) | egress | Redact attendee emails and names, meeting-join links, and PII/PHI in calendar read responses (transform-only); reads still return, scrubbed. | soc2, hipaa, gdpr-ccpa, productivity-stack-google |
 
 ## Tool naming on the DTwo gateway
 

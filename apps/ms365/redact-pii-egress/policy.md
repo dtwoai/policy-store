@@ -106,11 +106,17 @@ description: |
   live gateway deployment:
 
   - Mail: `-get-mail-message`, `-list-mail-messages`,
-    `-list-mail-folder-messages`, `-get-shared-mailbox-message`
+    `-list-mail-folder-messages`, `-get-shared-mailbox-message`,
+    `-list-shared-mailbox-messages`, `-list-shared-mailbox-folder-messages`,
+    `-read-mail-text`
   - Excel / SharePoint: `-get-excel-range`, `-get-excel-used-range`,
     `-list-excel-table-rows`, `-list-sharepoint-site-list-items`
   - Teams: `-get-meeting-transcript-content`, `-list-chat-messages`,
-    `-list-channel-messages`
+    `-list-channel-messages`, `-get-chat-message`, `-get-channel-message`,
+    `-list-chat-message-replies`, `-list-channel-message-replies`
+  - OneNote: `-get-onenote-page-content`,
+    `-get-sharepoint-site-onenote-page-content`
+  - Search: `-search-query`
 
   Verify the exact names your gateway emits with the dump-input debug technique
   before relying on this in production, and extend the suffix set for any other
@@ -208,12 +214,11 @@ description: |
     requests return the same data under a different tool name and response
     shape. Deny it for non-admin callers.
   - **Adjacent read surfaces are not matched.** The suffix set covers the
-    highest-density PII surfaces verified in the landscape inventory. Related
-    tools — `-list-shared-mailbox-messages`, `-list-mail-attachments`,
-    `-get-chat-message`, `-list-chat-message-replies`,
-    `-list-channel-message-replies`, `-search-query`,
-    `-get-meeting-recording-content` (binary), OneNote page reads, and drive
-    item reads — are not in the set. Extend `pii_read_suffixes` to taste.
+    text-returning mail, Excel, SharePoint list, Teams, OneNote and search
+    tools. Related tools — `-list-mail-attachments`,
+    `-get-mail-attachment-content`, `-get-meeting-recording-content`
+    (binary), and drive item reads such as `-download-bytes` — are not in the
+    set. Extend `pii_read_suffixes` to taste.
   - **Pattern-based detection is best-effort.** Conservative by design:
     SSNs are matched in hyphenated form only (bare 9-digit runs collide with
     Graph object IDs); IBANs only in contiguous form (spaced `DE89 3704 …`
@@ -266,6 +271,7 @@ bundles:
   - soc2
   - hipaa
   - gdpr-ccpa
+  - productivity-stack-ms365
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -296,6 +302,9 @@ pii_read_suffixes := {
     "-list-mail-messages",
     "-list-mail-folder-messages",
     "-get-shared-mailbox-message",
+    "-list-shared-mailbox-messages",
+    "-list-shared-mailbox-folder-messages",
+    "-read-mail-text",
     # Excel ranges + SharePoint list items — structured financial/HR records
     "-get-excel-range",
     "-get-excel-used-range",
@@ -305,6 +314,15 @@ pii_read_suffixes := {
     "-get-meeting-transcript-content",
     "-list-chat-messages",
     "-list-channel-messages",
+    "-get-chat-message",
+    "-get-channel-message",
+    "-list-chat-message-replies",
+    "-list-channel-message-replies",
+    # OneNote page bodies (personal and SharePoint-site notebooks)
+    "-get-onenote-page-content",
+    "-get-sharepoint-site-onenote-page-content",
+    # Microsoft Search hits carry message and document snippets
+    "-search-query",
 }
 
 is_pii_read_tool if {

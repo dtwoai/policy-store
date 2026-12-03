@@ -213,7 +213,9 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "productivity-stack-ms365",
+        "productivity-stack-google"
       ],
       "experimental": true,
       "tags": [
@@ -223,7 +225,7 @@
         "ingress",
         "soc2"
       ],
-      "policyChecksum": "sha256:d4d1d191072dce9a9d61794abb85e2fbe009749d6c44a2629ff577e7b1d62ede",
+      "policyChecksum": "sha256:4542b6e7b514e46826156060a1f80851512bdb9ad7cd975a74b2274d0dab1cc0",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -262,7 +264,9 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "productivity-stack-ms365",
+        "productivity-stack-google"
       ],
       "experimental": true,
       "tags": [
@@ -272,7 +276,32 @@
         "ingress",
         "soc2"
       ],
-      "policyChecksum": "sha256:df535e73dddeb8cbd370639a068c826c8a2fe8bbf5a744a8544e4606d2266163",
+      "policyChecksum": "sha256:c898c577f7731f8216e4b88dc6a869a4704d08515a986ae361dadec1156b2813",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/asana/guard-access-changes",
+      "name": "Block Asana Project Access and Membership Changes",
+      "direction": "ingress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "asana"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-ms365",
+        "productivity-stack-google"
+      ],
+      "experimental": true,
+      "tags": [
+        "asana",
+        "guard-access-changes",
+        "access-control",
+        "sharing",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:c7624c1c31952917677e2bae159e6d9cf7a3c81a2eb29b668ed9890a436ae0e0",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -1287,6 +1316,32 @@
       "minimumGatewayVersion": "1.0.0b24"
     },
     {
+      "path": "apps/fireflies/guard-external-sharing",
+      "name": "Block Fireflies Meeting Sharing Outside the Company",
+      "direction": "ingress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "fireflies"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-ms365",
+        "productivity-stack-google"
+      ],
+      "experimental": true,
+      "tags": [
+        "fireflies",
+        "guard-external-sharing",
+        "external-sharing",
+        "sharing",
+        "call-notes",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:220055e6242688958c407264be95dd95065e4557388e7b1da0946728c60e31fb",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
       "path": "apps/github/block-secrets-commits",
       "name": "Block Secrets in GitHub Commits & PRs",
       "direction": "ingress",
@@ -1635,6 +1690,29 @@
       "minimumGatewayVersion": "1.0.0b24"
     },
     {
+      "path": "apps/gmail/block-trash",
+      "name": "Block Moving Gmail Messages to Trash",
+      "direction": "ingress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "gmail"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-google"
+      ],
+      "experimental": true,
+      "tags": [
+        "gmail",
+        "block-trash",
+        "record-integrity",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:2341f0b8b7a70cf6cf20f579edc1ebddf50d6bbc3fa4c8522657de0be15c5a3e",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
       "path": "apps/gmail/cap-bulk-export",
       "name": "Gmail Cap Bulk Export",
       "direction": "ingress",
@@ -1862,6 +1940,31 @@
       "minimumGatewayVersion": "1.0.0b24"
     },
     {
+      "path": "apps/gmail/redact-pii-egress",
+      "name": "Gmail: Redact PII from Mail",
+      "direction": "egress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "gmail"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-google"
+      ],
+      "experimental": true,
+      "tags": [
+        "gmail",
+        "redact-pii",
+        "pii",
+        "dlp",
+        "redaction",
+        "egress"
+      ],
+      "policyChecksum": "sha256:85a1fcd51eb916b84c10ed98f1da6e05447eab8b9c3eceb54e9ddc97a80be6c9",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
       "path": "apps/gmail/role-gate-writes",
       "name": "Gmail: Role-Gated Writes (Read-Only Default)",
       "direction": "ingress",
@@ -1898,7 +2001,8 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "productivity-stack-google"
       ],
       "experimental": true,
       "tags": [
@@ -1951,7 +2055,8 @@
       "industries": [],
       "bundles": [
         "soc2",
-        "gdpr-ccpa"
+        "gdpr-ccpa",
+        "productivity-stack-google"
       ],
       "experimental": true,
       "tags": [
@@ -1961,7 +2066,7 @@
         "soc2",
         "gdpr-ccpa"
       ],
-      "policyChecksum": "sha256:be9e13d54d01cee61f77848f98c328060d87b94c0d809c17fe0474118a0f5159",
+      "policyChecksum": "sha256:9e0eaa5627bf7372f07535709fd288fb51a2f03aa4a101688c3b3a4bcd0411fb",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -1977,7 +2082,8 @@
       "bundles": [
         "soc2",
         "hipaa",
-        "gdpr-ccpa"
+        "gdpr-ccpa",
+        "productivity-stack-google"
       ],
       "experimental": true,
       "tags": [
@@ -1993,6 +2099,31 @@
         "gdpr-ccpa"
       ],
       "policyChecksum": "sha256:915129cd94fef27c4fc7a88e9ebc024996de582aa6d4639bab2f6be3a2ad7a33",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/google-docs/redact-pii-egress",
+      "name": "Google Docs: Redact PII",
+      "direction": "egress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "google-docs"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-google"
+      ],
+      "experimental": true,
+      "tags": [
+        "google-docs",
+        "redact-pii",
+        "pii",
+        "dlp",
+        "redaction",
+        "egress"
+      ],
+      "policyChecksum": "sha256:49a37ed14c1c4f7e68a33017df670a6ab756543fb2b8f90866af43812073b6d8",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -2137,7 +2268,8 @@
       "bundles": [
         "soc2",
         "hipaa",
-        "gdpr-ccpa"
+        "gdpr-ccpa",
+        "productivity-stack-google"
       ],
       "experimental": true,
       "tags": [
@@ -2151,7 +2283,7 @@
         "hipaa",
         "gdpr-ccpa"
       ],
-      "policyChecksum": "sha256:55e4d95ca2dd9483ce383f16cc4686f47e83affa590baa3d9d4e2033c74e09cc",
+      "policyChecksum": "sha256:d87dcef66615d1090429928741c7c2e1ec89f7a09bb1e766b6bf52d4a034be47",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -2178,6 +2310,31 @@
         "gdpr-ccpa"
       ],
       "policyChecksum": "sha256:78e9a9a0d9f00492a266ecc50c2d2c843cd662ac5b52eb2da26a83044a36c70c",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/google-sheets/redact-pii-egress",
+      "name": "Google Sheets: Redact PII",
+      "direction": "egress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "google-sheets"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-google"
+      ],
+      "experimental": true,
+      "tags": [
+        "google-sheets",
+        "redact-pii",
+        "pii",
+        "dlp",
+        "redaction",
+        "egress"
+      ],
+      "policyChecksum": "sha256:f01159911024a8feaced0b7f108303345ed2d3c5cd645c9e9a2e70c95448f2b7",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -3429,6 +3586,29 @@
       "minimumGatewayVersion": "1.0.0b24"
     },
     {
+      "path": "apps/monday/deny-all-monday-api",
+      "name": "Block the monday all_monday_api Tool",
+      "direction": "ingress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "monday"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-ms365",
+        "productivity-stack-google"
+      ],
+      "experimental": true,
+      "tags": [
+        "monday",
+        "deny-escape-hatches",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:173db24947cb0f0c171d8828e461821c98e95d6617965918921d65392321d464",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
       "path": "apps/monday/fence-sensitive-boards",
       "name": "Fence Sensitive monday Boards by IdP Group",
       "direction": "ingress",
@@ -3463,7 +3643,9 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "productivity-stack-ms365",
+        "productivity-stack-google"
       ],
       "experimental": true,
       "tags": [
@@ -3473,7 +3655,7 @@
         "ingress",
         "soc2"
       ],
-      "policyChecksum": "sha256:c2bbe1edc48123a0e7e01ad03fc62c819c8e5c32256a6b7b468a08864b27a335",
+      "policyChecksum": "sha256:4ea8b3fbe24bd9fbd7889856cc46aaf73c5a8d2cde0f545dad13026c79fb34f7",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -3529,6 +3711,31 @@
       "minimumGatewayVersion": "1.0.0b24"
     },
     {
+      "path": "apps/ms365/block-email-send",
+      "name": "Block Agent Email Sends",
+      "direction": "ingress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "ms365"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-ms365"
+      ],
+      "experimental": true,
+      "tags": [
+        "ms365",
+        "block-email-send",
+        "email",
+        "exfiltration",
+        "ingress",
+        "human-in-the-loop"
+      ],
+      "policyChecksum": "sha256:1532833f942a990235eebce64c903c6dd065a5d6d8ef2fcc67abbe9cc296c0ae",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
       "path": "apps/ms365/deny-graph-batch",
       "name": "Deny Graph API Batch Escape Hatch",
       "direction": "ingress",
@@ -3538,7 +3745,8 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "productivity-stack-ms365"
       ],
       "experimental": true,
       "tags": [
@@ -3563,7 +3771,8 @@
       "industries": [],
       "bundles": [
         "sox",
-        "soc2"
+        "soc2",
+        "productivity-stack-ms365"
       ],
       "experimental": true,
       "tags": [
@@ -3644,7 +3853,8 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "productivity-stack-ms365"
       ],
       "experimental": true,
       "tags": [
@@ -3656,7 +3866,7 @@
         "finserv-comms",
         "soc2"
       ],
-      "policyChecksum": "sha256:3307b4d034a1506135787bca00e71ce57bc7d91f601db73238dc1e32f6dd827f",
+      "policyChecksum": "sha256:45e436afa0f1541da7747b1cf0b49ea8fb28dd3fe9619edd864dfb77008bf90e",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -3672,7 +3882,8 @@
       "bundles": [
         "soc2",
         "hipaa",
-        "gdpr-ccpa"
+        "gdpr-ccpa",
+        "productivity-stack-ms365"
       ],
       "experimental": true,
       "tags": [
@@ -3685,7 +3896,7 @@
         "hipaa",
         "gdpr-ccpa"
       ],
-      "policyChecksum": "sha256:0eac06f802da18df36f260065a8ebddec91664c987624f6218087f4c5fa5715d",
+      "policyChecksum": "sha256:889a5eb09867045b8c4c8616608662ac6af51dbbc9560563c88eacf675f180f2",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -3701,7 +3912,8 @@
       "bundles": [
         "soc2",
         "hipaa",
-        "gdpr-ccpa"
+        "gdpr-ccpa",
+        "productivity-stack-ms365"
       ],
       "experimental": true,
       "tags": [
@@ -3715,7 +3927,7 @@
         "hipaa",
         "gdpr-ccpa"
       ],
-      "policyChecksum": "sha256:b7943f1cac7e84a7bc6e99b39091c9ca82a80ccbaab58b92659aab888b2d6947",
+      "policyChecksum": "sha256:a0a6e0484ea21c625dbe471270907d83a2726ffe1333d4bcd312a4f9bd47b072",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -4882,7 +5094,9 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "productivity-stack-ms365",
+        "productivity-stack-google"
       ],
       "experimental": false,
       "tags": [
@@ -4894,6 +5108,31 @@
         "iso27001-nist"
       ],
       "policyChecksum": "sha256:613c04806d02f35c3cf0f7aa2d2223c5cc91504186e14d62332a1cb019b72f2b",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/slack/deny-company-wide-posts",
+      "name": "Slack: Block Agent Posts to Company-Wide Channels",
+      "direction": "ingress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "slack"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-ms365",
+        "productivity-stack-google"
+      ],
+      "experimental": true,
+      "tags": [
+        "slack",
+        "deny-company-wide-posts",
+        "announcements",
+        "team-chat",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:32fb79305c7dda9b2f3f74e5dc546eae341a3e5fda9fab6eace9e2450438e54b",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -5076,7 +5315,9 @@
       "bundles": [
         "soc2",
         "hipaa",
-        "gdpr-ccpa"
+        "gdpr-ccpa",
+        "productivity-stack-ms365",
+        "productivity-stack-google"
       ],
       "experimental": false,
       "tags": [
@@ -5932,11 +6173,14 @@
     "datadog": "apps/datadog",
     "docusign": "apps/docusign",
     "dropbox": "apps/dropbox",
+    "fireflies": "apps/fireflies",
     "github": "apps/github",
     "glean": "apps/glean",
     "gmail": "apps/gmail",
     "google-calendar": "apps/google-calendar",
+    "google-docs": "apps/google-docs",
     "google-drive": "apps/google-drive",
+    "google-sheets": "apps/google-sheets",
     "gusto": "apps/gusto",
     "hubspot": "apps/hubspot",
     "intercom": "apps/intercom",
@@ -5970,6 +6214,8 @@
     "hipaa": "bundles/hipaa",
     "marketing-stack": "bundles/marketing-stack",
     "pci-dss": "bundles/pci-dss",
+    "productivity-stack-google": "bundles/productivity-stack-google",
+    "productivity-stack-ms365": "bundles/productivity-stack-ms365",
     "soc2": "bundles/soc2",
     "sox": "bundles/sox"
   }

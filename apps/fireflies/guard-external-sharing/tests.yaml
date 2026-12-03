@@ -1,0 +1,231 @@
+# Deny policy: sharing to outside domains is denied; internal sharing and revokes pass.
+- description: Share with an outside address — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-share-meeting
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies-share-meeting
+      args:
+        meetingId: m1
+        emails:
+        - bob@outsider.com
+  output:
+    expectedResult: deny
+    expectedReason: 'Sharing this meeting with people outside the company is not permitted
+      through this gateway: bob@outsider.com. Share it with colleagues only, or ask the user
+      to share it from Fireflies.'
+- description: Mixed internal and outside, mixed case — deny, naming the outside one.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-share-meeting
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies-share-meeting
+      args:
+        meetingId: m1
+        emails:
+        - amy@example.com
+        - ' Bob@Outsider.com '
+  output:
+    expectedResult: deny
+    expectedReason: 'Sharing this meeting with people outside the company is not permitted
+      through this gateway: bob@outsider.com. Share it with colleagues only, or ask the user
+      to share it from Fireflies.'
+- description: Underscore spelling (fireflies-fireflies_share_meeting) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies_share_meeting
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies_share_meeting
+      args:
+        meetingId: m1
+        emails:
+        - bob@outsider.com
+  output:
+    expectedResult: deny
+    expectedReason: 'Sharing this meeting with people outside the company is not permitted
+      through this gateway: bob@outsider.com. Share it with colleagues only, or ask the user
+      to share it from Fireflies.'
+- description: Lookalike domain (example.com.evil.io) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-share-meeting
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies-share-meeting
+      args:
+        meetingId: m1
+        emails:
+        - amy@example.com.evil.io
+  output:
+    expectedResult: deny
+- description: emails missing — unverifiable, deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-share-meeting
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies-share-meeting
+      args:
+        meetingId: m1
+  output:
+    expectedResult: deny
+    expectedReason: The recipient list for this share couldn't be checked (emails must be
+      a list of email addresses). Re-send it as a list of addresses.
+- description: emails as a string — unverifiable, deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-share-meeting
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies-share-meeting
+      args:
+        meetingId: m1
+        emails: amy@example.com
+  output:
+    expectedResult: deny
+    expectedReason: The recipient list for this share couldn't be checked (emails must be
+      a list of email addresses). Re-send it as a list of addresses.
+- description: Share with colleagues only — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-share-meeting
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies-share-meeting
+      args:
+        meetingId: m1
+        emails:
+        - amy@example.com
+        - sam@example.com
+        expiryDays: 7
+  output:
+    expectedResult: allow
+- description: fireflies-external-share member — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-share-meeting
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - fireflies-external-share
+    payload:
+      name: fireflies-fireflies-share-meeting
+      args:
+        meetingId: m1
+        emails:
+        - bob@outsider.com
+  output:
+    expectedResult: allow
+- description: Revoke access — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-revoke-meeting-access
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies-revoke-meeting-access
+      args:
+        meetingId: m1
+        email: bob@outsider.com
+  output:
+    expectedResult: allow
+- description: Read a transcript — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: fireflies-fireflies-get-transcript
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: fireflies-fireflies-get-transcript
+      args:
+        transcriptId: m1
+  output:
+    expectedResult: allow

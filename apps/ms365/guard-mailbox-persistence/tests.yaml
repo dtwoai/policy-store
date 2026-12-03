@@ -358,3 +358,97 @@
           classifyAs: other
   output:
     expectedResult: allow
+
+# Hyphenated tool names as the gateway actually sends them (added 2026-12).
+- description: Calendar delegation (ms365-create-my-calendar-permission) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-my-calendar-permission
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-my-calendar-permission
+      args:
+        body:
+          emailAddress:
+            address: adele@contoso.com
+          role: delegateWithPrivateEventAccess
+  output:
+    expectedResult: deny
+    expectedReason: Calendar sharing and delegate access must be set up by a human in Outlook
+      — agents are not permitted to share a calendar or add a delegate. Contact your InfoSec
+      team if you believe this block is a mistake.
+- description: Raising an existing calendar permission (ms365-update-my-calendar-permission)
+    — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-update-my-calendar-permission
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-update-my-calendar-permission
+      args:
+        calendarPermissionId: p1
+        body:
+          role: write
+  output:
+    expectedResult: deny
+    expectedReason: Calendar sharing and delegate access must be set up by a human in Outlook
+      — agents are not permitted to share a calendar or add a delegate. Contact your InfoSec
+      team if you believe this block is a mistake.
+- description: Removing a calendar permission (ms365-delete-my-calendar-permission) — allow;
+    it narrows access.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-delete-my-calendar-permission
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-delete-my-calendar-permission
+      args:
+        calendarPermissionId: p1
+  output:
+    expectedResult: allow
+- description: Listing calendar permissions (ms365-list-my-calendar-permissions) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-list-my-calendar-permissions
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-list-my-calendar-permissions
+      args: {}
+  output:
+    expectedResult: allow

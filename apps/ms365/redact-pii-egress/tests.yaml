@@ -459,3 +459,268 @@
   output:
     expectedResult: allow
   transformApplied: false
+
+# Hyphenated tool names as the gateway actually sends them (added 2026-12).
+- description: Newly covered read tool (ms365-read-mail-text) — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-read-mail-text
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-read-mail-text
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-list-shared-mailbox-messages) — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-list-shared-mailbox-messages
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-list-shared-mailbox-messages
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-list-shared-mailbox-folder-messages) — SSN is
+    redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-list-shared-mailbox-folder-messages
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-list-shared-mailbox-folder-messages
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-get-chat-message) — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-get-chat-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-get-chat-message
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-get-channel-message) — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-get-channel-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-get-channel-message
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-list-chat-message-replies) — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-list-chat-message-replies
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-list-chat-message-replies
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-list-channel-message-replies) — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-list-channel-message-replies
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-list-channel-message-replies
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-get-onenote-page-content) — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-get-onenote-page-content
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-get-onenote-page-content
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-get-sharepoint-site-onenote-page-content) —
+    SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-get-sharepoint-site-onenote-page-content
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-get-sharepoint-site-onenote-page-content
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Newly covered read tool (ms365-search-query) — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-search-query
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-search-query
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - Employee SSN [REDACTED-SSN]
+- description: Binary download (ms365-download-bytes) — still out of scope, no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-download-bytes
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-download-bytes
+      text:
+      - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
