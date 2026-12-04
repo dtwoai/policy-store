@@ -40,7 +40,7 @@ description: |
 
   ## Response shape
 
-  Each string in `input.payload.text` is redacted in place, and the transform returns the payload with the redacted `text` array via `transformed_payload`. Non-string blocks pass through unchanged. No transform is emitted when nothing matched.
+  Each string in `input.payload.text` is redacted in place, and the transform returns the payload with the redacted `text` array via `transformed_payload`. If `payload.text` arrives as a single string instead of an array, it is redacted the same way and returned as a string. Non-string blocks pass through unchanged. No transform is emitted when nothing matched.
 
   ## Examples
 
@@ -341,5 +341,20 @@ transform := {
     not is_exempt
     is_array(text_blocks)
     redacted_blocks != text_blocks
+}
+
+# Some gateways/tools emit `payload.text` as a bare string rather than a
+# content-block array. Redact that shape too (string in, string out — the
+# rewrite is shape-preserving) so PII is not leaked on this fail-open path.
+# Mutually exclusive with the array rule above (is_string vs is_array), so the
+# two complete-value transform rules never both fire.
+transform := {
+    "transformed_payload": object.union(response_payload, {"text": redacted_text}),
+} if {
+    is_pii_read_tool
+    not is_exempt
+    is_string(text_blocks)
+    redacted_text := redact_block(text_blocks)
+    redacted_text != text_blocks
 }
 ```

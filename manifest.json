@@ -1960,7 +1960,7 @@
         "redaction",
         "egress"
       ],
-      "policyChecksum": "sha256:85a1fcd51eb916b84c10ed98f1da6e05447eab8b9c3eceb54e9ddc97a80be6c9",
+      "policyChecksum": "sha256:3fd9919d4946bc59927b1ab974c6a61cfc24364467788db8932e441b73b3a2c7",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },
@@ -3736,6 +3736,55 @@
       "minimumGatewayVersion": "1.0.0b24"
     },
     {
+      "path": "apps/ms365/deny-channel-creation",
+      "name": "Microsoft 365: Deny Teams Channel Creation",
+      "direction": "ingress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "ms365"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-ms365"
+      ],
+      "experimental": true,
+      "tags": [
+        "ms365",
+        "deny-channel-creation",
+        "teams",
+        "team-chat",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:c44e44b1927970389cafcec91a8fb47dc37dd85146268e56f370f7745b69a232",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
+      "path": "apps/ms365/deny-company-wide-channel-posts",
+      "name": "Microsoft 365: Block Agent Posts to Company-Wide Teams Channels",
+      "direction": "ingress",
+      "publishedAt": "2026-12-03",
+      "apps": [
+        "ms365"
+      ],
+      "industries": [],
+      "bundles": [
+        "productivity-stack-ms365"
+      ],
+      "experimental": true,
+      "tags": [
+        "ms365",
+        "deny-company-wide-posts",
+        "announcements",
+        "team-chat",
+        "teams",
+        "ingress"
+      ],
+      "policyChecksum": "sha256:56a22770e9de4d276e6ae196883b9245a88814b2f855bc8f99a5b9dca8607df1",
+      "schemaVersion": "1.0.0",
+      "minimumGatewayVersion": "1.0.0b24"
+    },
+    {
       "path": "apps/ms365/deny-graph-batch",
       "name": "Deny Graph API Batch Escape Hatch",
       "direction": "ingress",
@@ -3797,7 +3846,8 @@
       ],
       "industries": [],
       "bundles": [
-        "soc2"
+        "soc2",
+        "productivity-stack-ms365"
       ],
       "experimental": true,
       "tags": [
@@ -3927,7 +3977,7 @@
         "hipaa",
         "gdpr-ccpa"
       ],
-      "policyChecksum": "sha256:a0a6e0484ea21c625dbe471270907d83a2726ffe1333d4bcd312a4f9bd47b072",
+      "policyChecksum": "sha256:226d10b5b695ee2a038f84dc499ce3398ac61a473b37794aa03b644c7695ecbf",
       "schemaVersion": "1.0.0",
       "minimumGatewayVersion": "1.0.0b24"
     },

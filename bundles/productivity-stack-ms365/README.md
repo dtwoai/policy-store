@@ -1,6 +1,6 @@
 # Productivity Stack MS365 bundle
 
-For companies on Microsoft 365 who want an AI assistant across the tools everyone uses: Outlook, OneDrive, SharePoint, Teams, Slack, Asana, monday and Fireflies. The agent can read and summarize mail, draft replies, find files, check calendars and set up meetings, search Slack and post in team channels, manage tasks, and pull up meeting notes. A person still sends email, shares files outside the company, posts in company-wide channels, deletes things, and changes who has access.
+For companies on Microsoft 365 who want an AI assistant across the tools everyone uses: Outlook, OneDrive, SharePoint, Teams, Slack, Asana, monday and Fireflies. The agent can read and summarize mail, draft replies, find files, check calendars and set up meetings, search Slack and Teams and post in team channels, manage tasks, and pull up meeting notes. A person still sends email, shares files outside the company, posts in company-wide channels, deletes things, and changes who has access.
 
 Each policy covers one MCP server, so you can attach only the ones for the tools you use. These policies act on agent traffic that flows through the gateway. Web-UI logins, native integrations, and in-app permissions are outside their reach by design.
 
@@ -14,6 +14,9 @@ For Google Workspace, use [`productivity-stack-google`](../productivity-stack-go
 | [freeze-destructive-ops](../../apps/ms365/freeze-destructive-ops/policy.md) | ms365 | ingress | No deleting mail, files, events or other Microsoft 365 items. |
 | [guard-share-links](../../apps/ms365/guard-share-links/policy.md) | ms365 | ingress | No sharing files outside the company. Anonymous view links become company-only links. |
 | [guard-mailbox-persistence](../../apps/ms365/guard-mailbox-persistence/policy.md) | ms365 | ingress | No mail rules, mailbox settings changes, webhooks, or calendar sharing and delegates. |
+| [freeze-identity-plane](../../apps/ms365/freeze-identity-plane/policy.md) | ms365 | ingress | No adding or removing group or team members or owners, and no creating or changing groups. |
+| [deny-company-wide-channel-posts](../../apps/ms365/deny-company-wide-channel-posts/policy.md) | ms365 | ingress | No posts in company-wide Teams teams or channels. |
+| [deny-channel-creation](../../apps/ms365/deny-channel-creation/policy.md) | ms365 | ingress | The agent can't create Teams channels. |
 | [deny-graph-batch](../../apps/ms365/deny-graph-batch/policy.md) | ms365 | ingress | Blocks the raw Graph batch tool, which could get around the other Microsoft 365 policies. |
 | [redact-pii-egress](../../apps/ms365/redact-pii-egress/policy.md) | ms365 | egress | SSNs, card numbers, IBANs and phone numbers are redacted in mail, Teams, OneNote, Excel and search results. Transform-only. |
 | [deny-company-wide-posts](../../apps/slack/deny-company-wide-posts/policy.md) | slack | ingress | No posts in company-wide channels like `#general` or `#announcements`. Drafts still work. |
@@ -35,9 +38,10 @@ Bundle membership is declared in each policy's `policy.md` frontmatter (the poli
 ## Before you attach it
 
 - **Set your company domains** in `ms365/guard-share-links` (`allowed_recipient_domains`, placeholder `example.com`), or every sharing invitation is denied.
+- **List your company-wide Teams teams and channels** in `ms365/deny-company-wide-channel-posts` (`company_wide_team_ids`, `company_wide_channel_ids`), or nothing is blocked.
 - **List your company-wide Slack channels** in `slack/deny-company-wide-posts` (`company_wide_channel_ids`), or nothing is blocked.
 - **Set your company domains** in `fireflies/guard-external-sharing` (`allowed_domains`, placeholder `example.com`), or every share is denied.
-- **Replace the placeholder IdP groups** (`slack-announcements`, `asana-admins`, `monday-admins`, `fireflies-external-share`) with yours, or leave them so nobody is exempt.
+- **Replace the placeholder IdP groups** (`iam-admins`, `m365-admin`, `collab-admins`, `teams-announcements`, `slack-announcements`, `asana-admins`, `monday-admins`, `fireflies-external-share`) with yours, or leave them so nobody is exempt.
 - **Check one Asana batch update** through the gateway before relying on `asana/cap-batch-mutation`. Asana doesn't document the batch argument name; the policy expects `tasks`, and if it's different every batch update is blocked.
 - **Server name prefixes** don't matter: every policy matches on the end of the tool name.
 
