@@ -349,8 +349,8 @@
     expectedResult: allow
   transformApplied: false
 - description: In-scope tool whose payload.text is a bare string rather than
-    the MCP content-block array. The is_array guard keeps the transform
-    undefined rather than emitting a malformed payload.
+    the MCP content-block array. The string branch redacts it and returns a
+    string, so the payload shape is preserved and PII is not passed through.
   input:
     action: tool_post_invoke
     kind: tool_post_invoke
@@ -364,7 +364,9 @@
       text: "SSN 123-45-6789"
   output:
     expectedResult: allow
-  transformApplied: false
+  transformApplied: true
+  transformedArgsContain:
+    text: "SSN [REDACTED-SSN]"
 - description: Red-team — Luhn-valid 15-digit Amex (4-6-5 grouping) in a mail
     body. The 16-digit-only PAN shape does not match it, so it passes through
     unredacted (documented Known-limitations residual, not a fixable miss).
@@ -721,6 +723,48 @@
       name: ms365-download-bytes
       text:
       - Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
+
+# payload.text sent as a bare string instead of an array.
+- description: Bare-string payload for a pii-readers member — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-get-mail-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - pii-readers
+    payload:
+      name: ms365-get-mail-message
+      text: Employee SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: Bare-string payload from an out-of-scope tool — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: ms365-get-drive-item
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: ms365-get-drive-item
+      text: Owner SSN 123-45-6789
   output:
     expectedResult: allow
   transformApplied: false

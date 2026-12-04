@@ -131,7 +131,9 @@ description: |
   over the serialized text). Non-string blocks pass through unmodified. When at
   least one block changes, the policy emits `transform.transformed_payload`
   containing the original payload with the rewritten `text` array (all other
-  payload keys preserved). When nothing changes, no transform is emitted and
+  payload keys preserved). If `payload.text` arrives as a single string
+  instead of an array, it is redacted the same way and returned as a string.
+  When nothing changes, no transform is emitted and
   the response passes through byte-identical.
 
   ## Examples
@@ -541,5 +543,20 @@ transform := {
     not is_exempt
     is_array(text_blocks)
     redacted_blocks != text_blocks
+}
+
+# Some gateways/tools emit `payload.text` as a bare string rather than a
+# content-block array. Redact that shape too (string in, string out — the
+# rewrite is shape-preserving) so PII is not leaked on this fail-open path.
+# Mutually exclusive with the array rule above (is_string vs is_array), so the
+# two complete-value transform rules never both fire.
+transform := {
+    "transformed_payload": object.union(response_payload, {"text": redacted_text}),
+} if {
+    is_pii_read_tool
+    not is_exempt
+    is_string(text_blocks)
+    redacted_text := redact_block(text_blocks)
+    redacted_text != text_blocks
 }
 ```

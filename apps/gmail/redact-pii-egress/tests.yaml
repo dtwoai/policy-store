@@ -203,3 +203,68 @@
   output:
     expectedResult: allow
   transformApplied: false
+
+# payload.text sent as a bare string instead of an array.
+- description: payload.text as a bare string (not an array) — still redacted, returned as
+    a string.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-get-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: mail-get-thread
+      text: SSN 123-45-6789, call 415-555-0123
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text: SSN [REDACTED-SSN], call [REDACTED-PHONE]
+- description: Bare-string payload for a pii-readers member — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-get-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - pii-readers
+    payload:
+      name: mail-get-thread
+      text: SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: Bare-string payload with nothing to redact — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: mail-get-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: mail-get-thread
+      text: Lunch at noon?
+  output:
+    expectedResult: allow
+  transformApplied: false

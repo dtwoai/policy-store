@@ -1,0 +1,160 @@
+# Deny policy: Teams channel creation is denied for everyone.
+- description: Create a channel (ms365-create-team-channel) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-team-channel
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-team-channel
+      args:
+        teamId: 00000000-0000-0000-0000-0000000team1
+        body:
+          displayName: Q4 launch
+  output:
+    expectedResult: deny
+    expectedReason: Creating Teams channels is not permitted through this gateway. Ask the
+      user to create the channel in Teams.
+- description: Private channel with members — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-team-channel
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-team-channel
+      args:
+        teamId: 00000000-0000-0000-0000-0000000team1
+        body:
+          displayName: x
+          membershipType: private
+  output:
+    expectedResult: deny
+    expectedReason: Creating Teams channels is not permitted through this gateway. Ask the
+      user to create the channel in Teams.
+- description: Underscore spelling (ms365-create_team_channel) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create_team_channel
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create_team_channel
+      args:
+        teamId: 00000000-0000-0000-0000-0000000team1
+        body:
+          displayName: x
+  output:
+    expectedResult: deny
+    expectedReason: Creating Teams channels is not permitted through this gateway. Ask the
+      user to create the channel in Teams.
+- description: Any group, no exemption — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-team-channel
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - m365-admin
+    payload:
+      name: ms365-create-team-channel
+      args:
+        teamId: 00000000-0000-0000-0000-0000000team1
+        body:
+          displayName: x
+  output:
+    expectedResult: deny
+    expectedReason: Creating Teams channels is not permitted through this gateway. Ask the
+      user to create the channel in Teams.
+- description: Listing channels — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-list-team-channels
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-list-team-channels
+      args:
+        teamId: 00000000-0000-0000-0000-0000000team1
+  output:
+    expectedResult: allow
+- description: Updating a channel — allow (out of scope).
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-update-team-channel
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-update-team-channel
+      args:
+        teamId: 00000000-0000-0000-0000-0000000team1
+        channelId: 19:x@thread.tacv2
+        body: {}
+  output:
+    expectedResult: allow
+- description: Creating a group chat (ms365-create-chat) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-chat
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-chat
+      args:
+        body: {}
+  output:
+    expectedResult: allow

@@ -1,0 +1,216 @@
+# Deny policy: posts to listed company-wide teams/channels are denied.
+- description: New post in any channel of a listed team — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-channel-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-channel-message
+      args:
+        teamId: 00000000-0000-0000-0000-00000000a11c
+        channelId: 19:general@thread.tacv2
+        body: &id001
+          body:
+            contentType: html
+            content: hi
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide Teams channel, so posts here reach everyone at
+      once. Write the message out for the user and they can post it from Teams. If your role
+      requires agent posts here, ask your InfoSec team for the teams-announcements group.
+- description: Reply in a listed team — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-reply-to-channel-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-reply-to-channel-message
+      args:
+        teamId: 00000000-0000-0000-0000-00000000a11c
+        channelId: 19:random@thread.tacv2
+        chatMessageId: '1'
+        body: *id001
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide Teams channel, so posts here reach everyone at
+      once. Write the message out for the user and they can post it from Teams. If your role
+      requires agent posts here, ask your InfoSec team for the teams-announcements group.
+- description: Post in a listed channel of an unlisted team — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-channel-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-channel-message
+      args:
+        teamId: 00000000-0000-0000-0000-0000000team1
+        channelId: 19:announcements@thread.tacv2
+        body: *id001
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide Teams channel, so posts here reach everyone at
+      once. Write the message out for the user and they can post it from Teams. If your role
+      requires agent posts here, ask your InfoSec team for the teams-announcements group.
+- description: Padded team ID — trimmed, deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-channel-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-channel-message
+      args:
+        teamId: ' 00000000-0000-0000-0000-00000000a11c '
+        channelId: 19:x@thread.tacv2
+        body: *id001
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide Teams channel, so posts here reach everyone at
+      once. Write the message out for the user and they can post it from Teams. If your role
+      requires agent posts here, ask your InfoSec team for the teams-announcements group.
+- description: Underscore spelling (ms365-send_channel_message) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send_channel_message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send_channel_message
+      args:
+        teamId: 00000000-0000-0000-0000-00000000a11c
+        channelId: 19:x@thread.tacv2
+        body: *id001
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide Teams channel, so posts here reach everyone at
+      once. Write the message out for the user and they can post it from Teams. If your role
+      requires agent posts here, ask your InfoSec team for the teams-announcements group.
+- description: teams-announcements member — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-channel-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - teams-announcements
+    payload:
+      name: ms365-send-channel-message
+      args:
+        teamId: 00000000-0000-0000-0000-00000000a11c
+        channelId: 19:general@thread.tacv2
+        body: *id001
+  output:
+    expectedResult: allow
+- description: Post in an ordinary team and channel — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-channel-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-channel-message
+      args:
+        teamId: 00000000-0000-0000-0000-0000000team1
+        channelId: 19:design@thread.tacv2
+        body: *id001
+  output:
+    expectedResult: allow
+- description: Chat message (ms365-send-chat-message) — allow, not a channel post.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-chat-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-chat-message
+      args:
+        chatId: 19:chat@thread.v2
+        body: *id001
+  output:
+    expectedResult: allow
+- description: Reading a listed channel (ms365-list-channel-messages) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-list-channel-messages
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-list-channel-messages
+      args:
+        teamId: 00000000-0000-0000-0000-00000000a11c
+        channelId: 19:general@thread.tacv2
+  output:
+    expectedResult: allow
