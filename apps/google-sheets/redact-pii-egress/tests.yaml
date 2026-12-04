@@ -1,0 +1,140 @@
+# Transform-only egress policy: every case expects allow.
+- description: Google official get_values (sheets-get-values) — SSN and email redacted inside
+    the JSON text.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: sheets-get-values
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: sheets-get-values
+      text:
+      - '{"values":[["Jane","123-45-6789","jane.doe@example.com"]]}'
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - '{"values":[["Jane","[REDACTED-SSN]","[REDACTED-EMAIL]"]]}'
+- description: get_spreadsheet with grid data — phone redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: sheets-get-spreadsheet
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: sheets-get-spreadsheet
+      text:
+      - phone 415-555-0123
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - phone [REDACTED-PHONE]
+- description: batch_get_values, underscore spelling — SSN redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: sheets-batch_get_values
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: sheets-batch_get_values
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - SSN [REDACTED-SSN]
+- description: taylorwilsdon read_sheet_values — SSN redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: gws-read_sheet_values
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: gws-read_sheet_values
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - SSN [REDACTED-SSN]
+- description: privacy-reviewers member — no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: sheets-get-values
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - privacy-reviewers
+    payload:
+      name: sheets-get-values
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false
+- description: Write tool response (sheets-update-values) — out of scope, no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: sheets-update-values
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - finance
+    payload:
+      name: sheets-update-values
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: false

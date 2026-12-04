@@ -7,12 +7,13 @@ Reusable DTwo policies for Slack MCP servers — the official Slack (Salesforce)
 | Policy | Direction | Purpose | Framework bundles |
 | ------ | --------- | ------- | ----------------- |
 | [block-secrets](./block-secrets/policy.md) | ingress | Deny send-message calls whose body looks like an API key, password, token, or private key. | soc2, pci-dss, gdpr-ccpa |
-| [redact-sensitive-info](./redact-sensitive-info/policy.md) | ingress | Redact secrets and PII from outgoing message content to `[REDACTED]` (transform-only); all other Slack tools pass through. | soc2, hipaa, pci-dss, gdpr-ccpa |
+| [deny-company-wide-posts](./deny-company-wide-posts/policy.md) | ingress | Deny posts, scheduled posts and thread replies to a listed set of company-wide channels; drafts and other channels pass. | productivity-stack-ms365, productivity-stack-google |
+| [redact-sensitive-info](./redact-sensitive-info/policy.md) | ingress | Redact secrets and PII from outgoing message content to `[REDACTED]` (transform-only); all other Slack tools pass through. | soc2, hipaa, pci-dss, gdpr-ccpa, productivity-stack-ms365, productivity-stack-google |
 | [role-gate-writes](./role-gate-writes/policy.md) | ingress | Gate every write-class Slack tool (send/schedule/canvas/usergroups) behind an IdP writers group; read-only by default. | soc2, hipaa, pci-dss, gdpr-ccpa, sox |
 | [guard-external-send](./guard-external-send/policy.md) | ingress | Deny message-write calls whose destination is an externally shared Slack Connect channel. | soc2, gdpr-ccpa, hipaa |
 | [guard-dm-privacy](./guard-dm-privacy/policy.md) | ingress | Deny agent read and search reach into Slack DMs and private conversations. | — |
 | [deny-direct-messages](./deny-direct-messages/policy.md) | ingress | Deny message-write calls addressed to a direct conversation (1:1 DM, user ID, or group DM). | soc2, gdpr-ccpa |
-| [deny-channel-creation](./deny-channel-creation/policy.md) | ingress | Deny Slack channel-creation tool calls; all other Slack tools pass through. | soc2, gdpr-ccpa |
+| [deny-channel-creation](./deny-channel-creation/policy.md) | ingress | Deny Slack channel-creation tool calls; all other Slack tools pass through. | soc2, gdpr-ccpa, productivity-stack-ms365, productivity-stack-google |
 | [deny-read-search-summarize-sensitive-channels](./deny-read-search-summarize-sensitive-channels/policy.md) | ingress | Deny read, search, and summarize operations targeting sensitive channels (matched by channel ID). | soc2, hipaa, pci-dss, gdpr-ccpa |
 | [mask-pan-egress](./mask-pan-egress/policy.md) | egress | Mask payment-card numbers (PANs) in message-read, thread-read, canvas-read, history, and search responses. | pci-dss, soc2, gdpr-ccpa |
 | [redact-profile-pii](./redact-profile-pii/policy.md) | egress | Redact email, phone, and Slack custom profile fields from user-profile and user-search responses. | soc2, hipaa, gdpr-ccpa |

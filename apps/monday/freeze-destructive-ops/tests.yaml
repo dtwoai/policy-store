@@ -663,3 +663,88 @@
   output:
     expectedResult: deny
     expectedReason: "This monday operation is blocked for everyone: delete_column, delete_object_schema, and delete_object_schema_columns are irreversible and hit every item on the board (or a shared schema account-wide), and none of them route to the recycle bin. There is no admin override for these over MCP — make this structural change from the monday web UI, where it can be reviewed. If you believe this block is a false positive, contact your InfoSec team."
+
+# Hyphenated tool names as the gateway actually sends them (added 2026-12).
+- description: Official delete_item as the gateway sends it (monday-delete-item) — deny for
+    non-admin.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-delete-item
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: monday-delete-item
+      args:
+        itemId: 123
+  output:
+    expectedResult: deny
+- description: Official delete_column as the gateway sends it (monday-delete-column) — deny
+    for everyone, including admins.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-delete-column
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - monday-admins
+    payload:
+      name: monday-delete-column
+      args:
+        boardId: 1
+        columnId: status
+  output:
+    expectedResult: deny
+- description: Hyphenated delete_item by a monday-admins member — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-delete-item
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - monday-admins
+    payload:
+      name: monday-delete-item
+      args:
+        itemId: 123
+  output:
+    expectedResult: allow
+- description: Hyphenated non-destructive write (monday-change-item-column-values) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-change-item-column-values
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: monday-change-item-column-values
+      args:
+        itemId: 123
+  output:
+    expectedResult: allow

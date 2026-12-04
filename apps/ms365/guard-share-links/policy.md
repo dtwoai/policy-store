@@ -26,6 +26,7 @@ description: |
      - **Forces** `body.scope: "organization"` when the request carries a body but omits `scope` entirely — Graph's `createLink` default scope is `anonymous` for OneDrive personal (and SharePoint tenants can be configured with an "Anyone" default link), so relying on the tenant default would let an agent mint a public link just by not sending `scope`.
      - **Injects** `body.expirationDateTime` seven days out when the request carries a body but no expiry, so every link the agent creates ages out.
      - **Denies outright** when `body.type` is `"edit"` combined with anonymous scope — a writable anonymous link is an unattended tenant-wide write path, and silently downgrading it could mask a compromised or misbehaving agent. This deny has no group exemption.
+     - **Denies** when the link names `recipients` (a "specific people" link, `scope: "users"`) and any of them is outside the corporate-domain allowlist, unless the caller is in the placeholder `collab-admins` IdP group. The named person can open the file, so this is external sharing just like an invitation. Recipients without a resolvable email address are denied too.
   2. **`*-share-drive-item`** — emails sharing invitations to `recipients[]`. The policy **denies** when any recipient address is outside the corporate-domain allowlist, unless the caller is in the placeholder `collab-admins` IdP group. Recipients without a resolvable email address (objectId/alias entries, or non-string shapes) are also denied, because the domain check cannot verify them.
 
   All other tool calls pass through untouched.
@@ -63,7 +64,7 @@ description: |
 
   Verified from live schemas of the softeria server:
 
-  - `create-drive-item-share-link`: `driveId`, `driveItemId`, `body.type` (`view`|`edit`|`embed`), `body.scope` (`anonymous`|`organization`|`users`), `body.password`, `body.expirationDateTime`.
+  - `create-drive-item-share-link`: `driveId`, `driveItemId`, `body.type` (`view`|`edit`|`embed`), `body.scope` (`anonymous`|`organization`|`users`), `body.password`, `body.expirationDateTime`, `body.recipients[]` (for `users`-scoped links; checked the same way as invitation recipients, at the top level and under `body`).
   - `share-drive-item`: `driveId`, `driveItemId`, and invitation `recipients[]` (each entry a Graph `driveRecipient`: `email`, or `objectId`/`alias`). The exact placement of `recipients` (top-level vs `body.recipients`) is inferred from the Graph `invite` action rather than verified from a live schema, so the policy checks **both** locations.
 
   All fields are read via `object.get` chains. A share-link call with **no `body` at all** passes through untransformed — there is nothing to patch, and injecting a body the caller never sent risks breaking the call shape (Graph applies tenant defaults; keep those conservative). Note the distinction from a call that carries a body but omits `scope`: that one **is** transformed (scope forced to `organization`), because relying on the tenant default there would be a silent public-link path. `scope` and `type` values are compared case-insensitively **and whitespace-trimmed**, so a padded `" anonymous "` / `" edit "` cannot slip past the downgrade or the edit deny. `expirationDateTime` is only treated as present when it is a non-empty string — an explicit `null`, a non-string value, or an empty/whitespace string all trigger expiry injection (Graph treats `null` as "no expiry", so accepting it would defeat the injected default).
@@ -161,6 +162,7 @@ bundles:
   - soc2
   - hipaa
   - gdpr-ccpa
+  - productivity-stack-ms365
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -310,18 +312,27 @@ transform := {"transformed_payload": object.union(args, {"body": new_body})} if 
 }
 
 # ---------------------------------------------------------------------------
-# Deny branch 2: sharing invitations to external / unverifiable recipients
+# Deny branch 2: sharing to external / unverifiable recipients — invitations,
+# and share links scoped to specific people.
 # ---------------------------------------------------------------------------
+
+# Both sharing tools can name recipients: the invite tool always does, and the
+# link tool does for a "specific people" link (scope "users" + recipients).
+# A link naming an outside address lets that person open the file, so it gets
+# the same domain check as an invitation.
+is_recipient_call if is_share_invite_call
+
+is_recipient_call if is_share_link_call
 
 # Recipients may appear at the top level or under body — check both (the exact
 # placement is inferred from the Graph invite action; see Known limitations).
 recipient_entries contains r if {
-    is_share_invite_call
+    is_recipient_call
     some r in object.get(args, "recipients", [])
 }
 
 recipient_entries contains r if {
-    is_share_invite_call
+    is_recipient_call
     some r in object.get(share_body, "recipients", [])
 }
 
@@ -378,15 +389,31 @@ allow := false if {
 }
 
 reasons contains msg if {
+    is_share_invite_call
     count(external_recipients) > 0
     not is_collab_admin
     msg := sprintf("This sharing invitation includes recipients outside the corporate domain allowlist: %s. Share with organization members instead, or ask a member of the %s group to send external invitations. Contact your InfoSec team if a domain should be added to the allowlist.", [concat(", ", sort([e | some e in external_recipients])), collab_admin_group])
 }
 
 reasons contains msg if {
+    is_share_invite_call
     has_unverifiable_recipient
     not is_collab_admin
     msg := sprintf("This sharing invitation includes a recipient without an email address (such as an objectId or alias), so the corporate-domain check cannot verify it. Re-send the invitation using recipient email addresses, or ask a member of the %s group to send it.", [collab_admin_group])
+}
+
+reasons contains msg if {
+    is_share_link_call
+    count(external_recipients) > 0
+    not is_collab_admin
+    msg := sprintf("This share link names recipients outside the corporate domain allowlist: %s. Create the link for organization members instead, or ask a member of the %s group to share externally. Contact your InfoSec team if a domain should be added to the allowlist.", [concat(", ", sort([e | some e in external_recipients])), collab_admin_group])
+}
+
+reasons contains msg if {
+    is_share_link_call
+    has_unverifiable_recipient
+    not is_collab_admin
+    msg := sprintf("This share link names a recipient without an email address (such as an objectId or alias), so the corporate-domain check cannot verify it. Create the link using recipient email addresses, or ask a member of the %s group to create it.", [collab_admin_group])
 }
 
 # --- Standard reason aggregation block ---

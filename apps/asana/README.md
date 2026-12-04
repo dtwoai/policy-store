@@ -6,9 +6,10 @@ Reusable DTwo policies for Asana MCP servers — the official Asana MCP Server *
 
 | Policy | Direction | Purpose | Framework bundles |
 | ------ | --------- | ------- | ----------------- |
-| [freeze-destructive-ops](./freeze-destructive-ops/policy.md) | ingress | Deny every destructive Asana tool (`delete_task` and the community `delete_section`/`delete_project_status`/`delete_tag`) unless the caller is in an admin IdP group. | soc2, hipaa, sox |
+| [freeze-destructive-ops](./freeze-destructive-ops/policy.md) | ingress | Deny every destructive Asana tool (`delete_task` and the community `delete_section`/`delete_project_status`/`delete_tag`) unless the caller is in an admin IdP group. | soc2, hipaa, sox, productivity-stack-ms365, productivity-stack-google |
 | [fence-sensitive-projects](./fence-sensitive-projects/policy.md) | ingress | Deny writes (task create/update, comments, status broadcasts, follower/section adds) that name a configured sensitive project/section GID unless the caller is in the mapped IdP group. | soc2, hipaa, gdpr-ccpa |
-| [cap-batch-mutation](./cap-batch-mutation/policy.md) | ingress | Deny official V2 `create_tasks`/`update_tasks` batches above a configurable size ceiling, and any `update_tasks` batch that mass-completes more than the ceiling. | gdpr-ccpa |
+| [cap-batch-mutation](./cap-batch-mutation/policy.md) | ingress | Deny official V2 `create_tasks`/`update_tasks` batches above a configurable size ceiling, and any `update_tasks` batch that mass-completes more than the ceiling. | gdpr-ccpa, productivity-stack-ms365, productivity-stack-google |
+| [guard-access-changes](./guard-access-changes/policy.md) | ingress | Deny project changes that make a project public, change access levels, or add members, followers or roles (and so guests). | productivity-stack-ms365, productivity-stack-google |
 | [redact-task-pii](./redact-task-pii/policy.md) | egress | Redact SSN, email, US phone, and IBAN patterns from task, comment/story, search, and project-status read responses (transform-only). | soc2, hipaa, gdpr-ccpa |
 
 ## Tool naming on the DTwo gateway

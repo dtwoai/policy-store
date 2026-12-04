@@ -106,11 +106,17 @@ description: |
   live gateway deployment:
 
   - Mail: `-get-mail-message`, `-list-mail-messages`,
-    `-list-mail-folder-messages`, `-get-shared-mailbox-message`
+    `-list-mail-folder-messages`, `-get-shared-mailbox-message`,
+    `-list-shared-mailbox-messages`, `-list-shared-mailbox-folder-messages`,
+    `-read-mail-text`
   - Excel / SharePoint: `-get-excel-range`, `-get-excel-used-range`,
     `-list-excel-table-rows`, `-list-sharepoint-site-list-items`
   - Teams: `-get-meeting-transcript-content`, `-list-chat-messages`,
-    `-list-channel-messages`
+    `-list-channel-messages`, `-get-chat-message`, `-get-channel-message`,
+    `-list-chat-message-replies`, `-list-channel-message-replies`
+  - OneNote: `-get-onenote-page-content`,
+    `-get-sharepoint-site-onenote-page-content`
+  - Search: `-search-query`
 
   Verify the exact names your gateway emits with the dump-input debug technique
   before relying on this in production, and extend the suffix set for any other
@@ -125,7 +131,9 @@ description: |
   over the serialized text). Non-string blocks pass through unmodified. When at
   least one block changes, the policy emits `transform.transformed_payload`
   containing the original payload with the rewritten `text` array (all other
-  payload keys preserved). When nothing changes, no transform is emitted and
+  payload keys preserved). If `payload.text` arrives as a single string
+  instead of an array, it is redacted the same way and returned as a string.
+  When nothing changes, no transform is emitted and
   the response passes through byte-identical.
 
   ## Examples
@@ -208,12 +216,11 @@ description: |
     requests return the same data under a different tool name and response
     shape. Deny it for non-admin callers.
   - **Adjacent read surfaces are not matched.** The suffix set covers the
-    highest-density PII surfaces verified in the landscape inventory. Related
-    tools — `-list-shared-mailbox-messages`, `-list-mail-attachments`,
-    `-get-chat-message`, `-list-chat-message-replies`,
-    `-list-channel-message-replies`, `-search-query`,
-    `-get-meeting-recording-content` (binary), OneNote page reads, and drive
-    item reads — are not in the set. Extend `pii_read_suffixes` to taste.
+    text-returning mail, Excel, SharePoint list, Teams, OneNote and search
+    tools. Related tools — `-list-mail-attachments`,
+    `-get-mail-attachment-content`, `-get-meeting-recording-content`
+    (binary), and drive item reads such as `-download-bytes` — are not in the
+    set. Extend `pii_read_suffixes` to taste.
   - **Pattern-based detection is best-effort.** Conservative by design:
     SSNs are matched in hyphenated form only (bare 9-digit runs collide with
     Graph object IDs); IBANs only in contiguous form (spaced `DE89 3704 …`
@@ -266,6 +273,7 @@ bundles:
   - soc2
   - hipaa
   - gdpr-ccpa
+  - productivity-stack-ms365
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -296,6 +304,9 @@ pii_read_suffixes := {
     "-list-mail-messages",
     "-list-mail-folder-messages",
     "-get-shared-mailbox-message",
+    "-list-shared-mailbox-messages",
+    "-list-shared-mailbox-folder-messages",
+    "-read-mail-text",
     # Excel ranges + SharePoint list items — structured financial/HR records
     "-get-excel-range",
     "-get-excel-used-range",
@@ -305,6 +316,15 @@ pii_read_suffixes := {
     "-get-meeting-transcript-content",
     "-list-chat-messages",
     "-list-channel-messages",
+    "-get-chat-message",
+    "-get-channel-message",
+    "-list-chat-message-replies",
+    "-list-channel-message-replies",
+    # OneNote page bodies (personal and SharePoint-site notebooks)
+    "-get-onenote-page-content",
+    "-get-sharepoint-site-onenote-page-content",
+    # Microsoft Search hits carry message and document snippets
+    "-search-query",
 }
 
 is_pii_read_tool if {
@@ -523,5 +543,20 @@ transform := {
     not is_exempt
     is_array(text_blocks)
     redacted_blocks != text_blocks
+}
+
+# Some gateways/tools emit `payload.text` as a bare string rather than a
+# content-block array. Redact that shape too (string in, string out — the
+# rewrite is shape-preserving) so PII is not leaked on this fail-open path.
+# Mutually exclusive with the array rule above (is_string vs is_array), so the
+# two complete-value transform rules never both fire.
+transform := {
+    "transformed_payload": object.union(response_payload, {"text": redacted_text}),
+} if {
+    is_pii_read_tool
+    not is_exempt
+    is_string(text_blocks)
+    redacted_text := redact_block(text_blocks)
+    redacted_text != text_blocks
 }
 ```

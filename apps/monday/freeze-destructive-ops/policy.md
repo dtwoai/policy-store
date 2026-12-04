@@ -51,6 +51,8 @@ description: |
   - Tier 1: `endswith(name, "delete_column")`, `endswith(name, "delete_object_schema")`, `endswith(name, "delete_object_schema_columns")` — official-only tools; the sakce server has no counterpart, so those suffixes are harmless no-ops there.
   - Tier 2: `endswith(name, "delete_item")` catches official `delete_item` and community `monday_delete_item`; `endswith(name, "archive_item")` catches community `monday_archive_item`; `endswith(name, "delete_update")` and `endswith(name, "undo_action")` catch the official update-removal and undo verbs (and any `monday_`-prefixed variant).
 
+  **Hyphen normalization.** The gateway converts the server's snake_case tool names to hyphens, so the official `delete_item` arrives as `monday-delete-item`. Every hyphen in the name is folded to an underscore before the suffix check, so the hyphenated and underscored spellings are matched the same way.
+
   The name is read from **both** the PARC field (`input.resource.name`) and the legacy alias (`input.payload.name`) via `object.get` chains, and the two are matched **independently** — a request missing the `resource` block, or one carrying a malformed (non-string) value in either field, still cannot skip the match. Each field is coerced to a lowercased, whitespace-trimmed string (a number, null, array, or object resolves to the empty string), and `trim_space` strips leading/trailing whitespace before matching, so padding the verb with a trailing space, tab, or newline (`monday-delete_item\n`) does not evade the suffix check.
 
   monday's tool inventory drifts (the docs say to use `tools/list` for the current set). Verify the exact names your gateway sends with the dump-input debug technique before relying on this in production.
@@ -148,6 +150,8 @@ apps:
 industries: []
 bundles:
   - soc2
+  - productivity-stack-ms365
+  - productivity-stack-google
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -202,7 +206,10 @@ admin_gated_suffixes := [
 # undefined name would make endswith undefined and skip matching -> fail open).
 # trim_space strips leading/trailing whitespace so a padded name like
 # "monday-delete_item\n" cannot slip past the suffix match.
-name_of(key) := trim_space(lower(v)) if {
+# Hyphens are folded to underscores before matching: the gateway converts the
+# server's snake_case tool names to hyphens (official `delete_item` arrives as
+# `monday-delete-item`), and an underscore-only suffix would miss every real call.
+name_of(key) := replace(trim_space(lower(v)), "-", "_") if {
     v := object.get(object.get(input, key, {}), "name", "")
     is_string(v)
 }

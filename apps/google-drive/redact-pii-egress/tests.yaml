@@ -625,3 +625,76 @@
   output:
     expectedResult: allow
   transformApplied: false
+
+# Hyphenated tool names as the gateway actually sends them (added 2026-12).
+- description: Google official read_file_content as the gateway sends it (drive-read-file-content)
+    — SSN and email are redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: drive-read-file-content
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - engineering
+    payload:
+      name: drive-read-file-content
+      text:
+      - 'Payroll: SSN 123-45-6789, contact jane.doe@example.com'
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - 'Payroll: SSN [REDACTED-SSN], contact [REDACTED-EMAIL]'
+- description: Google official download_file_content as the gateway sends it (drive-download-file-content)
+    — SSN is redacted.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: drive-download-file-content
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - engineering
+    payload:
+      name: drive-download-file-content
+      text:
+      - SSN 123-45-6789
+  output:
+    expectedResult: allow
+  transformApplied: true
+  transformedArgsContain:
+    text:
+    - SSN [REDACTED-SSN]
+- description: Hyphenated metadata tool (drive-get-file-metadata) — out of scope, no transform.
+  input:
+    action: tool_post_invoke
+    kind: tool_post_invoke
+    mode: output
+    resource:
+      type: tool
+      name: drive-get-file-metadata
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - engineering
+    payload:
+      name: drive-get-file-metadata
+      text:
+      - owner jane.doe@example.com
+  output:
+    expectedResult: allow
+  transformApplied: false

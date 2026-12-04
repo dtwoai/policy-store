@@ -1,0 +1,402 @@
+# Deny policy: every send-class tool is denied; drafts and everything else pass.
+- description: ms365-send-mail — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-mail
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-mail
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-send-draft-message — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-draft-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-draft-message
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-reply-mail-message — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-reply-mail-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-reply-mail-message
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-reply-all-mail-message — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-reply-all-mail-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-reply-all-mail-message
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-forward-mail-message — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-forward-mail-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-forward-mail-message
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-send-shared-mailbox-mail — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-shared-mailbox-mail
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-shared-mailbox-mail
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-send-shared-mailbox-draft — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-shared-mailbox-draft
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send-shared-mailbox-draft
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-reply-shared-mailbox-mail — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-reply-shared-mailbox-mail
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-reply-shared-mailbox-mail
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-reply-all-shared-mailbox-mail — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-reply-all-shared-mailbox-mail
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-reply-all-shared-mailbox-mail
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: ms365-forward-shared-mailbox-mail — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-forward-shared-mailbox-mail
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-forward-shared-mailbox-mail
+      args:
+        body: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: Underscore spelling (ms365-send_mail) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send_mail
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-send_mail
+      args: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: Any group, no exemption — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-send-mail
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - m365-admin
+    payload:
+      name: ms365-send-mail
+      args: {}
+  output:
+    expectedResult: deny
+    expectedReason: Sending email is not permitted through this gateway. Save it as a draft
+      instead, and the user can review and send it from Outlook.
+- description: Draft tool ms365-create-draft-email — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-draft-email
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-draft-email
+      args:
+        body: {}
+  output:
+    expectedResult: allow
+- description: Draft tool ms365-create-reply-draft — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-reply-draft
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-reply-draft
+      args:
+        body: {}
+  output:
+    expectedResult: allow
+- description: Draft tool ms365-create-reply-all-draft — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-reply-all-draft
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-reply-all-draft
+      args:
+        body: {}
+  output:
+    expectedResult: allow
+- description: Draft tool ms365-create-forward-draft — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-forward-draft
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-forward-draft
+      args:
+        body: {}
+  output:
+    expectedResult: allow
+- description: Draft tool ms365-create-shared-mailbox-draft — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-shared-mailbox-draft
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-shared-mailbox-draft
+      args:
+        body: {}
+  output:
+    expectedResult: allow
+- description: Read tool (ms365-list-mail-messages) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-list-mail-messages
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-list-mail-messages
+      args: {}
+  output:
+    expectedResult: allow
+- description: Calendar invite (ms365-create-calendar-event) — allow, out of scope.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: ms365-create-calendar-event
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: ms365-create-calendar-event
+      args:
+        body: {}
+  output:
+    expectedResult: allow

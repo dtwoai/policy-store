@@ -1,0 +1,332 @@
+# Deny policy: project-level access changes are denied; other project and task work passes.
+- description: Make a project public (privacy_setting public_to_workspace) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-project
+      args:
+        project: '1'
+        privacy_setting: public_to_workspace
+  output:
+    expectedResult: deny
+    expectedReason: Changing who can see or edit an Asana project is not permitted through
+      this gateway — that includes making it public, changing access levels, and adding members
+      or guests. Make the other changes without the access settings, or ask the user to change
+      access in Asana.
+- description: 'Legacy public: true — deny.'
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-project
+      args:
+        project: '1'
+        public: true
+  output:
+    expectedResult: deny
+    expectedReason: Changing who can see or edit an Asana project is not permitted through
+      this gateway — that includes making it public, changing access levels, and adding members
+      or guests. Make the other changes without the access settings, or ask the user to change
+      access in Asana.
+- description: Add members — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-project
+      args:
+        project: '1'
+        members:
+        - bob@outsider.com
+  output:
+    expectedResult: deny
+    expectedReason: Changing who can see or edit an Asana project is not permitted through
+      this gateway — that includes making it public, changing access levels, and adding members
+      or guests. Make the other changes without the access settings, or ask the user to change
+      access in Asana.
+- description: Change default access, camelCase key nested under data — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-project
+      args:
+        project: '1'
+        data:
+          defaultAccessLevel: editor
+  output:
+    expectedResult: deny
+    expectedReason: Changing who can see or edit an Asana project is not permitted through
+      this gateway — that includes making it public, changing access levels, and adding members
+      or guests. Make the other changes without the access settings, or ask the user to change
+      access in Asana.
+- description: Create a project with followers — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-create-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-create-project
+      args:
+        name: X
+        followers:
+        - amy@example.com
+  output:
+    expectedResult: deny
+    expectedReason: Changing who can see or edit an Asana project is not permitted through
+      this gateway — that includes making it public, changing access levels, and adding members
+      or guests. Make the other changes without the access settings, or ask the user to change
+      access in Asana.
+- description: Template with role assignments — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-create-project-from-template
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-create-project-from-template
+      args:
+        template: '1'
+        requested_roles:
+        - role: r
+          user: u
+  output:
+    expectedResult: deny
+    expectedReason: Changing who can see or edit an Asana project is not permitted through
+      this gateway — that includes making it public, changing access levels, and adding members
+      or guests. Make the other changes without the access settings, or ask the user to change
+      access in Asana.
+- description: Underscore spelling (asana-update_project) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update_project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update_project
+      args:
+        project: '1'
+        privacy_setting: public_to_workspace
+  output:
+    expectedResult: deny
+    expectedReason: Changing who can see or edit an Asana project is not permitted through
+      this gateway — that includes making it public, changing access levels, and adding members
+      or guests. Make the other changes without the access settings, or ask the user to change
+      access in Asana.
+- description: Rename and change dates — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-project
+      args:
+        project: '1'
+        name: New
+        due_on: '2026-12-31'
+  output:
+    expectedResult: allow
+- description: Set a private privacy setting — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-project
+      args:
+        project: '1'
+        privacy_setting: private_to_team
+  output:
+    expectedResult: allow
+- description: Empty members list — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-project
+      args:
+        project: '1'
+        members: []
+  output:
+    expectedResult: allow
+- description: Create a plain project — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-create-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-create-project
+      args:
+        name: X
+        team: t1
+  output:
+    expectedResult: allow
+- description: Preview tool (asana-create-project-preview) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-create-project-preview
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-create-project-preview
+      args:
+        name: X
+        members:
+        - a
+  output:
+    expectedResult: allow
+- description: Task followers are out of scope (asana-update-tasks) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-tasks
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-tasks
+      args:
+        tasks:
+        - task: '1'
+          followers:
+          - bob@outsider.com
+  output:
+    expectedResult: allow
+- description: asana-admins member — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-project
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - asana-admins
+    payload:
+      name: asana-update-project
+      args:
+        project: '1'
+        privacy_setting: public_to_workspace
+  output:
+    expectedResult: allow

@@ -66,6 +66,8 @@ description: |
   - `*create_tasks` — official V2 batch create
   - `*update_tasks` — official V2 batch update
 
+  **Hyphen normalization.** The gateway converts the server's snake_case tool names to hyphens, so the official `update_tasks` arrives as `asana-update-tasks`. Every hyphen in the name is folded to an underscore before the suffix check, so the hyphenated and underscored spellings are matched the same way.
+
   The tool name is read from **both** the PARC field (`input.resource.name`) and
   the legacy alias (`input.payload.name`) via `object.get` chains, and the two
   are matched independently — a request that omits the `resource` block, or
@@ -226,6 +228,8 @@ apps:
 industries: []
 bundles:
   - soc2
+  - productivity-stack-ms365
+  - productivity-stack-google
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -265,7 +269,10 @@ batch_keys := ["tasks", "data", "items"]
 # strips leading/trailing whitespace so a padded verb (`...create_tasks\n`)
 # cannot slip past the suffix check. The two fields are matched independently so
 # a malformed value in one cannot suppress a real batch suffix in the other.
-name_of(key) := trim_space(lower(v)) if {
+# Hyphens are folded to underscores before matching: the gateway converts the
+# server's snake_case tool names to hyphens (official `update_tasks` arrives as
+# `asana-update-tasks`), and an underscore-only suffix would miss every real call.
+name_of(key) := replace(trim_space(lower(v)), "-", "_") if {
 	v := object.get(object.get(input, key, {}), "name", "")
 	is_string(v)
 }

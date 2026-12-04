@@ -21,6 +21,7 @@ description: |
   The destructive set is:
 
   - **`delete_task` (suffix match)** — catches both the official V2 tool `delete_task` and the community `asana_delete_task` (roychri / cristip73 servers), whether bare or behind the gateway's server-name prefix.
+  - **`delete_record` (suffix match)** — the official V2 tool that permanently deletes a record from an Asana table. Like `delete_task`, there is no restore path.
   - **`delete_section`, `delete_project_status`, `delete_tag` (bare-verb suffix match)** — three additional destructive tools. Today they exist only on the community servers as `asana_delete_section` / `asana_delete_project_status` / `asana_delete_tag`, but the suffixes are matched as **bare verbs** (no `asana_` prefix baked in), so they also catch a bare-verb variant the official V2 server might later expose — the official server already dropped the `asana_` prefix for `delete_task`, so a future official section/tag/status delete would plausibly be bare.
 
   Asana deletions over MCP are irreversible. `delete_task` **permanently removes a task and its non-shared subtasks with no trash-restore path** — a hallucinated "cleanup" step or a prompt-injection can destroy business records (HR, legal, M&A, and incident work lives in Asana tasks) that survive nowhere else. So the destructive family is frozen for everyone except an explicitly designated admin group. The check runs at ingress, before the call reaches the Asana MCP server, so a blocked delete never executes.
@@ -37,6 +38,8 @@ description: |
 
   - `endswith(name, "delete_task")` catches official `delete_task`, community `asana_delete_task`, and both behind any gateway prefix (`asana-delete_task`, `asana-asana_delete_task`).
   - `endswith(name, "delete_section")`, `endswith(name, "delete_project_status")`, `endswith(name, "delete_tag")` catch the community `asana_delete_section` / `asana_delete_project_status` / `asana_delete_tag` tools (bare or prefixed) **and** any bare-verb variant (`delete_section`, `asana-delete_section`, …). Matching the bare verb — rather than a suffix with the `asana_` prefix baked in — is deliberate: it mirrors the `delete_task` treatment and does not depend on the community naming convention holding for a section/tag/status delete the official server may add later.
+
+  **Hyphen normalization.** The gateway converts the server's snake_case tool names to hyphens, so the official `delete_task` arrives as `asana-delete-task`. Every hyphen in the name is folded to an underscore before the suffix check, so the hyphenated and underscored spellings are matched the same way.
 
   The name is read from both the PARC field (`input.resource.name`) and the legacy alias (`input.payload.name`) via `object.get` chains, and the two are matched **independently** — a request missing the `resource` block, or one carrying a malformed (non-string) value in either field, still cannot skip the match. Each field is coerced to a lowercased, whitespace-trimmed string (a number, null, array, or object resolves to the empty string), so a non-string value in one field can never suppress a genuine destructive suffix in the other. Leading/trailing whitespace is stripped with `trim_space` before matching, so padding the verb with a trailing space, tab, or newline (`asana-delete_task\n`) does not evade the suffix check.
 
@@ -96,7 +99,7 @@ description: |
 
   ## Composition
 
-  This policy is single-purpose: it freezes the four destructive tools and nothing else. Pair it with:
+  This policy is single-purpose: it freezes the five destructive tools and nothing else. Pair it with:
 
   - a **protected-project write fence** (ingress deny of `create_tasks`/`update_tasks`/`add_comment` on HR/Legal/M&A project GIDs) — writes are destructive-adjacent but intentionally out of scope here,
   - a **privacy-flip deny** on `asana_update_project`/`asana_create_project` when `privacy_setting` is present and not `private`,
@@ -106,9 +109,9 @@ description: |
   ## Known limitations
 
   - **Group names are placeholders — replace `asana-admins` with your IdP's group name at import time.** The gate reads `input.subject.claims.groups`; confirm your IdP actually emits a `groups` claim (Auth0 and most IdPs require explicit configuration) before relying on the admin exemption. With no `groups` claim the policy still fails closed: destructive calls are denied for everyone.
-  - **The destructive list is fixed and Asana's tool set drifts.** The official V2 set is documented as evolving (25 tools on the reference page vs 42–44 in third-party catalogs), and community forks add tools. A future destructive tool that does **not** end in one of the four matched suffixes (e.g. a hypothetical `delete_project`, or a bulk `delete_tasks` plural) would not be caught until added to `destructive_suffixes`. Re-audit the tool inventory when the upstream server updates. For a hard guarantee against unknown tools, compose the PF-28 `default-deny-unknown-tools` allowlist policy alongside this one.
+  - **The destructive list is fixed and Asana's tool set drifts.** The official V2 set is documented as evolving (25 tools on the reference page vs 42–44 in third-party catalogs), and community forks add tools. A future destructive tool that does **not** end in one of the five matched suffixes (e.g. a hypothetical `delete_project`, or a bulk `delete_tasks` plural) would not be caught until added to `destructive_suffixes`. Re-audit the tool inventory when the upstream server updates. For a hard guarantee against unknown tools, compose the PF-28 `default-deny-unknown-tools` allowlist policy alongside this one.
   - **The section/status/tag deletes are community-only today, but matched by bare verb.** `asana_delete_section`, `asana_delete_project_status`, and `asana_delete_tag` currently exist only on the roychri/cristip73 servers. The suffixes are matched as bare verbs (`delete_section`, `delete_project_status`, `delete_tag`), so on the official V2 server they are harmless no-ops today **and** would catch a future bare-verb official variant (the official server already dropped the `asana_` prefix for `delete_task`). This is intentional over-matching, the safe direction for a record-integrity freeze.
-  - **Destruction by overwrite / other surfaces is not covered.** `update_tasks` (batch, up to 50) can blank a task's fields, `asana_update_project` `privacy_setting` can widen exposure, and attachment tools can exfiltrate/replace files. Those belong to the companion policies above — this policy stays single-job on the four irreversible delete verbs.
+  - **Destruction by overwrite / other surfaces is not covered.** `update_tasks` (batch, up to 50) can blank a task's fields, `asana_update_project` `privacy_setting` can widen exposure, and attachment tools can exfiltrate/replace files. Those belong to the companion policies above — this policy stays single-job on the five irreversible delete verbs.
   - **Suffix matching is portable but broad.** A hypothetical unrelated tool whose name ends in `delete_task` (or one of the community suffixes) would also be gated. For a record-integrity freeze, over-matching is the safe direction.
   - **Suffix matching is exact apart from surrounding whitespace.** The match is `endswith` on the lowercased, `trim_space`d name, so leading/trailing spaces, tabs, and newlines are handled. It does **not** normalize other trailing characters: a name ending in a non-whitespace character after the verb (a trailing `.`, or an invisible non-whitespace code point such as U+200B zero-width space — `asana-delete_task​`) or a Unicode homoglyph of the verb would not match and would pass through. These are not real evasions on a correctly configured gateway — the gateway routes on the exact server-registered tool name, so a padded/homoglyph name does not resolve to the real destructive tool at the MCP server — but if you cannot rely on that invariant, compose the PF-28 `default-deny-unknown-tools` allowlist alongside this policy so only audited exact names are permitted at all.
 
@@ -119,6 +122,8 @@ apps:
 industries: []
 bundles:
   - soc2
+  - productivity-stack-ms365
+  - productivity-stack-google
 experimental: true
 schemaVersion: 1.0.0
 minimumGatewayVersion: 1.0.0b24
@@ -130,7 +135,7 @@ package asana.ingress.freeze_destructive_ops
 # Deny-by-default: only the explicit allow rules below permit the request.
 # Note: the pass-through allow branch (`not is_destructive_tool`) neutralizes
 # this default for every non-destructive tool, so the default-deny bites only
-# on the four matched destructive suffixes.
+# on the five matched destructive suffixes.
 default allow := false
 
 # Placeholder IdP group allowed to run destructive Asana operations.
@@ -159,6 +164,7 @@ destructive_suffixes := [
     "delete_section",
     "delete_project_status",
     "delete_tag",
+    "delete_record",
 ]
 
 # Tool name is read via object.get chains from BOTH the PARC field
@@ -172,7 +178,10 @@ destructive_suffixes := [
 # and trailing whitespace (spaces, tabs, newlines) so a padded name like
 # "asana-delete_task\n" or "asana-delete_task " cannot slip past the suffix
 # match (red-team hardening: trailing-whitespace suffix evasion).
-name_of(key) := trim_space(lower(v)) if {
+# Hyphens are folded to underscores before matching: the gateway converts the
+# server's snake_case tool names to hyphens (official `delete_task` arrives as
+# `asana-delete-task`), and an underscore-only suffix would miss every real call.
+name_of(key) := replace(trim_space(lower(v)), "-", "_") if {
     v := object.get(object.get(input, key, {}), "name", "")
     is_string(v)
 }

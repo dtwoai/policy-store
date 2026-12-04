@@ -1,0 +1,477 @@
+# Deny policy: trash tools and TRASH-label adds are denied; everything else passes.
+- description: Google official trash_thread as the gateway sends it (mail-trash-thread) —
+    deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-trash-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-trash-thread
+      args:
+        threadId: 18f2a9c4
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: Google official trash_message as the gateway sends it (mail-trash-message)
+    — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-trash-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-trash-message
+      args:
+        messageId: 18f2a9c4
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: Underscore spelling behind a different server name (gmail-trash_message) —
+    deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: gmail-trash_message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: gmail-trash_message
+      args:
+        messageId: 18f2a9c4
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: Mixed case and trailing whitespace (MAIL-Trash-Thread\n) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: 'MAIL-Trash-Thread
+
+        '
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: 'MAIL-Trash-Thread
+
+        '
+      args:
+        threadId: '1'
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: Trash tool with no args at all — still deny on the name.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-trash-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-trash-thread
+      args: {}
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: Members of any group are not exempt — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-trash-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - admins
+        - it
+    payload:
+      name: mail-trash-message
+      args:
+        messageId: '1'
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: Restoring from Trash (mail-untrash-message) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-untrash-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-untrash-message
+      args:
+        messageId: '1'
+  output:
+    expectedResult: allow
+- description: Restoring a thread from Trash (mail-untrash-thread) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-untrash-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-untrash-thread
+      args:
+        threadId: '1'
+  output:
+    expectedResult: allow
+- description: Adding TRASH via update_message_labels (mail-update-message-labels) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-update-message-labels
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-update-message-labels
+      args:
+        messageId: '1'
+        addLabelIds:
+        - TRASH
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: Adding TRASH via label_message (mail-label-message) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-label-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-label-message
+      args:
+        messageId: '1'
+        labelIds:
+        - STARRED
+        - TRASH
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: Adding TRASH via label_thread, lowercase and padded (" trash ") — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-label-thread
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-label-thread
+      args:
+        threadId: '1'
+        labelIds:
+        - ' trash '
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: GongRzhe modify_email adding TRASH — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: gmail-modify_email
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: gmail-modify_email
+      args:
+        messageId: '1'
+        addLabelIds:
+        - TRASH
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: taylorwilsdon batch_modify_gmail_message_labels adding TRASH — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: gws-batch_modify_gmail_message_labels
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: gws-batch_modify_gmail_message_labels
+      args:
+        message_ids:
+        - '1'
+        - '2'
+        add_label_ids:
+        - TRASH
+  output:
+    expectedResult: deny
+    expectedReason: 'Moving mail to the Trash is not permitted through this gateway: Gmail
+      empties the Trash automatically after about 30 days, so a mistaken or injected cleanup
+      can lose mail for good. Archive the message instead by removing the INBOX label, or
+      ask the user to delete it themselves in Gmail.'
+- description: 'Archiving: removing the INBOX label (mail-update-message-labels) — allow.'
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-update-message-labels
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-update-message-labels
+      args:
+        messageId: '1'
+        removeLabelIds:
+        - INBOX
+  output:
+    expectedResult: allow
+- description: Removing TRASH as a label is a restore, not a trash — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-update-message-labels
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-update-message-labels
+      args:
+        messageId: '1'
+        removeLabelIds:
+        - TRASH
+  output:
+    expectedResult: allow
+- description: Adding an ordinary label (mail-label-message STARRED) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-label-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-label-message
+      args:
+        messageId: '1'
+        labelIds:
+        - STARRED
+  output:
+    expectedResult: allow
+- description: Unlabel tool with TRASH in labelIds (mail-unlabel-message) — allow; it removes
+    labels.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-unlabel-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-unlabel-message
+      args:
+        messageId: '1'
+        labelIds:
+        - TRASH
+  output:
+    expectedResult: allow
+- description: Label args as a string instead of an array — not inspected, allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-label-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-label-message
+      args:
+        messageId: '1'
+        labelIds: TRASH
+  output:
+    expectedResult: allow
+- description: Read tool mentioning trash in a search query (mail-search-threads) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-search-threads
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-search-threads
+      args:
+        query: in:trash from:bob
+  output:
+    expectedResult: allow
+- description: Drafting a message (mail-create-draft) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: mail-create-draft
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: mail-create-draft
+      args:
+        to:
+        - a@example.com
+        body: hi
+  output:
+    expectedResult: allow

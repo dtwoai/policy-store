@@ -632,3 +632,145 @@
         task_id: "1201234567890"
   output:
     expectedResult: allow
+
+# Hyphenated tool names as the gateway actually sends them (added 2026-12).
+- description: Official V2 delete_task as the gateway sends it (asana-delete-task, all hyphens)
+    — deny for non-admin.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-delete-task
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-delete-task
+      args:
+        task_gid: '12345'
+  output:
+    expectedResult: deny
+    expectedReason: 'This Asana deletion is blocked because deletions over MCP are irreversible:
+      delete_task permanently removes a task and its non-shared subtasks with no trash-restore
+      path, so a destroyed record survives nowhere else. Route this request through a member
+      of your Asana admin group (placeholder: asana-admins) instead. If you believe this block
+      is a false positive, ask your InfoSec team to add you to that group.'
+- description: Official V2 delete_record as the gateway sends it (asana-delete-record) — deny
+    for non-admin.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-delete-record
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-delete-record
+      args:
+        record_gid: '98765'
+  output:
+    expectedResult: deny
+    expectedReason: 'This Asana deletion is blocked because deletions over MCP are irreversible:
+      delete_task permanently removes a task and its non-shared subtasks with no trash-restore
+      path, so a destroyed record survives nowhere else. Route this request through a member
+      of your Asana admin group (placeholder: asana-admins) instead. If you believe this block
+      is a false positive, ask your InfoSec team to add you to that group.'
+- description: delete_record with the underscore spelling (asana-delete_record) — deny for
+    non-admin.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-delete_record
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-delete_record
+      args:
+        record_gid: '98765'
+  output:
+    expectedResult: deny
+    expectedReason: 'This Asana deletion is blocked because deletions over MCP are irreversible:
+      delete_task permanently removes a task and its non-shared subtasks with no trash-restore
+      path, so a destroyed record survives nowhere else. Route this request through a member
+      of your Asana admin group (placeholder: asana-admins) instead. If you believe this block
+      is a false positive, ask your InfoSec team to add you to that group.'
+- description: Hyphenated delete_task by an asana-admins member — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-delete-task
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - asana-admins
+    payload:
+      name: asana-delete-task
+      args:
+        task_gid: '12345'
+  output:
+    expectedResult: allow
+- description: Hyphenated read tool (asana-get-task) — allow, not destructive.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-get-task
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-get-task
+      args:
+        task_gid: '12345'
+  output:
+    expectedResult: allow
+- description: Hyphenated batch update (asana-update-tasks) — allow, not a delete.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: asana-update-tasks
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: asana-update-tasks
+      args:
+        tasks:
+        - task: '1'
+          completed: true
+  output:
+    expectedResult: allow

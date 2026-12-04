@@ -1,0 +1,110 @@
+# Deny policy: all_monday_api is denied for everyone.
+- description: all_monday_api as the gateway sends it (monday-all-monday-api) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-all-monday-api
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: monday-all-monday-api
+      args:
+        query: 'mutation { delete_item(item_id: 1) { id } }'
+  output:
+    expectedResult: deny
+    expectedReason: 'The all_monday_api tool is disabled: it can run any monday API change
+      and would bypass the other monday policies. Use the specific monday tool for the task
+      instead.'
+- description: Underscore spelling (monday-all_monday_api) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-all_monday_api
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: monday-all_monday_api
+      args:
+        query: '{ me { id } }'
+  output:
+    expectedResult: deny
+    expectedReason: 'The all_monday_api tool is disabled: it can run any monday API change
+      and would bypass the other monday policies. Use the specific monday tool for the task
+      instead.'
+- description: Read-only query still denied — the tool itself is closed.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-all-monday-api
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - monday-admins
+    payload:
+      name: monday-all-monday-api
+      args:
+        query: '{ boards { id } }'
+  output:
+    expectedResult: deny
+    expectedReason: 'The all_monday_api tool is disabled: it can run any monday API change
+      and would bypass the other monday policies. Use the specific monday tool for the task
+      instead.'
+- description: get_graphql_schema helper — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-get-graphql-schema
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: monday-get-graphql-schema
+      args: {}
+  output:
+    expectedResult: allow
+- description: Ordinary tool (monday-create-item) — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: monday-create-item
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: monday-create-item
+      args:
+        boardId: 1
+        name: x
+  output:
+    expectedResult: allow

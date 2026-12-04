@@ -1,0 +1,230 @@
+# Deny policy: sends to listed company-wide channels are denied.
+- description: Official send to a listed channel (slack-slack-send-message) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack-send-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-slack-send-message
+      args:
+        channel_id: C0ALLHANDS1
+        message: hi
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide channel, so posts here reach everyone at once.
+      Save the message as a draft instead and the user can post it from Slack. If your role
+      requires agent posts here, ask your InfoSec team for the slack-announcements group.
+- description: Scheduled send to a listed channel — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack-schedule-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-slack-schedule-message
+      args:
+        channel_id: C0ANNOUNCE1
+        message: hi
+        post_at: 1
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide channel, so posts here reach everyone at once.
+      Save the message as a draft instead and the user can post it from Slack. If your role
+      requires agent posts here, ask your InfoSec team for the slack-announcements group.
+- description: Thread reply in a listed channel — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack-send-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-slack-send-message
+      args:
+        channel_id: C0ALLHANDS1
+        message: '+1'
+        thread_ts: '1.2'
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide channel, so posts here reach everyone at once.
+      Save the message as a draft instead and the user can post it from Slack. If your role
+      requires agent posts here, ask your InfoSec team for the slack-announcements group.
+- description: Underscore spelling (slack-slack_send_message) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack_send_message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-slack_send_message
+      args:
+        channel_id: C0ALLHANDS1
+        message: hi
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide channel, so posts here reach everyone at once.
+      Save the message as a draft instead and the user can post it from Slack. If your role
+      requires agent posts here, ask your InfoSec team for the slack-announcements group.
+- description: Padded channel ID — trimmed, deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack-send-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-slack-send-message
+      args:
+        channel_id: ' C0ALLHANDS1 '
+        message: hi
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide channel, so posts here reach everyone at once.
+      Save the message as a draft instead and the user can post it from Slack. If your role
+      requires agent posts here, ask your InfoSec team for the slack-announcements group.
+- description: korotovsky alias (#general) via channel arg — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-conversations_add_message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-conversations_add_message
+      args:
+        channel: '#general'
+        message: hi
+  output:
+    expectedResult: deny
+    expectedReason: This is a company-wide channel, so posts here reach everyone at once.
+      Save the message as a draft instead and the user can post it from Slack. If your role
+      requires agent posts here, ask your InfoSec team for the slack-announcements group.
+- description: slack-announcements member — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack-send-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - slack-announcements
+    payload:
+      name: slack-slack-send-message
+      args:
+        channel_id: C0ALLHANDS1
+        message: hi
+  output:
+    expectedResult: allow
+- description: Draft to a listed channel — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack-send-message-draft
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-slack-send-message-draft
+      args:
+        channel_id: C0ALLHANDS1
+        message: hi
+  output:
+    expectedResult: allow
+- description: Send to an ordinary channel — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack-send-message
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-slack-send-message
+      args:
+        channel_id: C0TEAM00001
+        message: hi
+  output:
+    expectedResult: allow
+- description: Reading a listed channel — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: slack-slack-read-channel
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: slack-slack-read-channel
+      args:
+        channel_id: C0ALLHANDS1
+  output:
+    expectedResult: allow

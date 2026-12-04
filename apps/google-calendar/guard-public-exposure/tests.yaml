@@ -456,3 +456,126 @@
   output:
     expectedResult: deny
     expectedReason: 'This event sets guestsCanInviteOthers to true, letting guests invite others and widen who can see the event. Remove guestsCanInviteOthers (or set it to false) before creating or updating the event. Contact your security team if this is genuinely required.'
+
+# Hyphenated tool names as the gateway actually sends them (added 2026-12).
+- description: Google official create_event with guestsCanModify nested in guestPermissions
+    (calendar-create-event) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: calendar-create-event
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: calendar-create-event
+      args:
+        summary: Sync
+        startTime: '2026-12-10T10:00:00Z'
+        endTime: '2026-12-10T11:00:00Z'
+        guestPermissions:
+          guestsCanModify: true
+  output:
+    expectedResult: deny
+- description: Google official update_event with guestsCanInviteOthers nested in guestPermissions
+    (calendar-update-event) — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: calendar-update-event
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: calendar-update-event
+      args:
+        eventId: e1
+        guestPermissions:
+          guestsCanInviteOthers: true
+  output:
+    expectedResult: deny
+- description: Nested guestPermissions flag sent as the string "true" — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: calendar-update-event
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: calendar-update-event
+      args:
+        eventId: e1
+        guestPermissions:
+          guestsCanModify: 'true'
+  output:
+    expectedResult: deny
+- description: Nested guestPermissions with only guestsCanSeeGuests and the exposure flags
+    false — allow.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: calendar-create-event
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: calendar-create-event
+      args:
+        summary: Sync
+        startTime: '2026-12-10T10:00:00Z'
+        endTime: '2026-12-10T11:00:00Z'
+        guestPermissions:
+          guestsCanSeeGuests: true
+          guestsCanModify: false
+          guestsCanInviteOthers: false
+  output:
+    expectedResult: allow
+- description: Google official create_event with visibility public (calendar-create-event)
+    — deny.
+  input:
+    action: tool_pre_invoke
+    kind: tool_pre_invoke
+    mode: input
+    resource:
+      type: tool
+      name: calendar-create-event
+      uri: null
+    subject:
+      sub: user@example.com
+      claims:
+        groups:
+        - marketing
+    payload:
+      name: calendar-create-event
+      args:
+        summary: Sync
+        startTime: '2026-12-10T10:00:00Z'
+        endTime: '2026-12-10T11:00:00Z'
+        visibility: public
+  output:
+    expectedResult: deny
